@@ -1,6 +1,6 @@
 # Game Machine — Complete Roadmap & Release Plan (All Phases Delivered)
 
-> **Ultimate Arcade Reborn Collection — Release v2.0.0 (All 6 Phases Complete)**  
+> **Ultimate Arcade Reborn Collection — Release v2.1.0 (All Phases + HD 2D Sprite Overhaul Complete)**  
 > *"100 Arcade Legends. One Machine. Endless Fun."*  
 > **Created by Ariana Mischa Fadhila — Syubadubin Studios**
 

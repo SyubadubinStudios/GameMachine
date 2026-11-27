@@ -3,7 +3,7 @@
 > **Created by Ariana Mischa Fadhila — Syubadubin Studios**  
 > **Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios**
 
-## Release v2.0.0 Status — All Phases & Optional Content Expansions Completed & Published
+## Release v2.1.0 Status — All Phases, HD 2D Sprites & Marketing Kit Completed & Published
 
 | Workstream | Status | Verification Summary |
 | :--- | :---: | :--- |

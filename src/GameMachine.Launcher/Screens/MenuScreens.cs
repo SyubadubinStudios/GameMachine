@@ -29,7 +29,7 @@ public sealed class MenuScreens
     private static readonly CreditLine[] CreditScript =
     {
         new(CreditLineKind.Title,     "GAME MACHINE", "GAME MACHINE"),
-        new(CreditLineKind.Detail,    "ULTIMATE ARCADE REBORN COLLECTION · v2.0.0", "KOLEKSI ARCADE REBORN TERBAIK · v2.0.0"),
+        new(CreditLineKind.Detail,    "ULTIMATE ARCADE REBORN COLLECTION · v2.1.0", "KOLEKSI ARCADE REBORN TERBAIK · v2.1.0"),
         new(CreditLineKind.Detail,    "\"100 Arcade Legends. One Machine. Endless Fun.\"", "\"100 Legenda Arcade. Satu Mesin. Keseruan Tanpa Batas.\""),
         new(CreditLineKind.Divider,   "", ""),
 
@@ -827,7 +827,7 @@ public sealed class MenuScreens
         Raylib.DrawRectangleRoundedLinesEx(vp, 0.04f, 6, 1.6f, Palette.MarqueeAmber);
         DrawHelpers.DrawBadge(new Vector2(60, 108), "BLENDER 3D · GOLDEN COIN", assets.MonoFont,
             Palette.WithAlpha(Palette.CabinetVoid, 215), Palette.MarqueeAmber, 11.5f);
-        DrawHelpers.DrawBadge(new Vector2(364, 108), "v2.0.0", assets.MonoFont,
+        DrawHelpers.DrawBadge(new Vector2(364, 108), "v2.1.0", assets.MonoFont,
             Palette.PhosphorMint, Palette.CabinetVoid, 12f);
 
         // Creator Spotlight Card
@@ -842,7 +842,7 @@ public sealed class MenuScreens
 
         // 2x2 Spec Tiles
         DrawAboutSpecTile(assets, new Rectangle(50, 480, 198, 76), "LIBRARY", "105 GAMES", "100 Built-in + 5 Mods", Palette.MarqueeAmber);
-        DrawAboutSpecTile(assets, new Rectangle(258, 480, 198, 76), "3D & 2D ASSETS", "12 3D · 15 2D", "Blender + Rodin MCP", Palette.ElectricCobalt);
+        DrawAboutSpecTile(assets, new Rectangle(258, 480, 198, 76), "3D & 2D ASSETS", "12 3D · 27 2D", "HD Sprites + Art", Palette.ElectricCobalt);
         DrawAboutSpecTile(assets, new Rectangle(50, 566, 198, 76), "MULTIPLAYER", "GGPO 120Hz", "Rollback + SignalR", Palette.PhosphorMint);
         DrawAboutSpecTile(assets, new Rectangle(258, 566, 198, 76), "ARCHITECTURE", ".NET 10", "Raylib-cs · Orleans", Palette.SunsetCoral);
 

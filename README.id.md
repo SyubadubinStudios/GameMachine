@@ -12,23 +12,25 @@
 
 ---
 
-## Unduh & Pasang Installer Mandiri (`v2.0.0` — Tanpa Instalasi .NET Terpisah)
+## Unduh & Pasang Installer Mandiri (`v2.1.0` — Tanpa Instalasi .NET Terpisah)
 
-Unduh installer sesuai sistem operasi kamu dari **[GitHub Releases (`v2.0.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.0.0)** — runtime `.NET 10`, font, shader GLSL, **12 model 3D Blender**, **15 artwork 2D kustom**, Ikon Aplikasi resmi, serta **5 Mod komunitas resmi (total 105 game siap main)** sudah terpaket lengkap!
+Unduh installer sesuai sistem operasi kamu dari **[GitHub Releases (`v2.1.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.1.0)** — runtime `.NET 10`, font, shader GLSL, **12 model 3D Blender**, **12 sprite karakter/musuh 2D HD transparan**, **15 artwork sampul 2D kustom**, Ikon Aplikasi resmi, serta **5 Mod komunitas resmi (total 105 game siap main)** sudah terpaket lengkap!
 
-| Platform | Target | Unduh Installer (`v2.0.0`) | Cara Pemasangan |
+| Platform | Target | Unduh Installer (`v2.1.0`) | Cara Pemasangan |
 | :--- | :---: | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.0.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-win-x64-installer.zip) | Ekstrak lalu klik ganda **`Install-GameMachine.cmd`** (membuat pintasan Start Menu & Desktop berikon resmi), atau jalankan langsung `GameMachine.exe` |
-| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.0.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.0.0-linux-x64-installer.tar.gz && ./install.sh` (membuat menu XDG berikon & perintah `gamemachine`) |
-| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.0.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-osx-arm64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
-| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.0.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-osx-x64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
-| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.0.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-services-win-x64.zip) | Server online opsional EF Core + Orleans + SignalR Rollback Relay (`GameMachine.Services.exe`) |
-| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.0.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-services-linux-x64.tar.gz) | Server Linux opsional atau jalankan via `docker compose up --build` |
-| **Verifikasi SHA-256** | Semua | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/SHA256SUMS.txt) | Pemeriksaan integritas berkas rilis |
+| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.1.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-win-x64-installer.zip) | Ekstrak lalu klik ganda **`Install-GameMachine.cmd`** (membuat pintasan Start Menu & Desktop berikon resmi), atau jalankan langsung `GameMachine.exe` |
+| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.1.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.1.0-linux-x64-installer.tar.gz && ./install.sh` (membuat menu XDG berikon & perintah `gamemachine`) |
+| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.1.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-arm64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
+| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.1.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-x64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
+| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.1.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-win-x64.zip) | Server online opsional EF Core + Orleans + SignalR Rollback Relay (`GameMachine.Services.exe`) |
+| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.1.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-linux-x64.tar.gz) | Server Linux opsional atau jalankan via `docker compose up --build` |
+| **Verifikasi SHA-256** | Semua | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/SHA256SUMS.txt) | Pemeriksaan integritas berkas rilis |
 
 ---
 
-## Pembaruan Utama `v2.0.0`
+## Pembaruan Utama `v2.1.0` & `v2.0.0`
+
+- **Peningkatan Total Sprite Karakter & Musuh 2D HD (`v2.1.0`)**: Seluruh **17 engine game 2D (70+ judul)** ditingkatkan dari *basic shape* menjadi **12 sprite HD transparan cel-shaded** (Trilinear Mipmaps) + engine animasi **`SpriteRenderer2D`** (pantulan jalan, lompat, lunge serang + tebasan sabit energi, perisai guard, bintang stun, serta pesawat tempur, hantu siber bergelombang, katak artikulasi & kelabang siber detail).
 
 - **Online Rollback Netplay (`[N]`)**: Netcode deterministik **120Hz Input-Delay + Rollback ala GGPO** (`NetInputPacket` 12-byte, ring buffer 128-frame tanpa alokasi memori, prediksi input, deteksi misprediksi & pemutaran ulang deterministik), relay frame waktu nyata via **SignalR `ArcadeHub`** & pengukuran ping RTT otomatis, **Lobi Netplay Rollback**, serta pil telemetri langsung pada HUD (`ROOM · PING · DELAY · RB · FRAME`).
 - **Layar About & Cinematic Scrolling Credits (`[C]` / `ABOUT`)**: Animasi starfield antariksa paralaks, guliran kredit otomatis interaktif (bisa Fast-Forward `3.2×`, Rewind, Jeda, dan Ulangi), ditemani **Emblem Koin Emas 3D Blender (`arcade_coin_emblem.glb`)** yang berputar langsung!
@@ -124,7 +126,7 @@ dotnet run --project src/GameMachine.Services -c Release
 docker compose up --build
 
 # Membuat ulang seluruh installer multi-platform secara lokal:
-.\scripts\build-installers.ps1 -Version "2.0.0"
+.\scripts\build-installers.ps1 -Version "2.1.0"
 ```
 
 ---

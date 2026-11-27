@@ -81,7 +81,7 @@ public sealed class LauncherApp : IDisposable
     {
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.Msaa4xHint);
         Raylib.InitWindow(InputManager.VirtualWidth, InputManager.VirtualHeight,
-            "Game Machine v2.0 — 100+ Arcade Legends & Rollback Netplay | Syubadubin Studios");
+            "Game Machine v2.1 — 100+ Arcade Legends, HD 2D Sprites & Rollback Netplay | Syubadubin Studios");
         Raylib.SetExitKey(KeyboardKey.Null);
         Raylib.SetTargetFPS(_settings.TargetFps);
 

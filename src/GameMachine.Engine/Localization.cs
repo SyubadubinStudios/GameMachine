@@ -47,7 +47,7 @@ public static class Localization
         ["hub.daily_mission"]      = ("DAILY MISSION", "MISI HARIAN"),
         ["hub.coins"]              = ("TOKENS", "KOIN"),
         ["hub.cabinet_bay"]        = ("LIVE CABINET BAY", "KABINET 3D LANGSUNG"),
-        ["hub.catalog_count"]      = ("100 GAMES + 5 MODS · v2.0", "100 GAME + 5 MOD · v2.0"),
+        ["hub.catalog_count"]      = ("100 GAMES + 5 MODS · v2.1", "100 GAME + 5 MOD · v2.1"),
         ["hub.footer_keys"]        = ("[WASD] Browse  [/] Search  [N] Netplay  [P] Party  [F3] Skins  [E] Events  [O] Opt  [L] Top  [T] Trophies",
                                       "[WASD] Pilih  [/] Cari  [N] Netplay  [P] Pesta  [F3] Skin  [E] Acara  [O] Opsi  [L] Skor  [T] Trofi"),
         ["skins.title"]            = ("CABINET SKINS & DLC WORKSHOP", "KOLEKSI SKIN KABINET & DLC"),

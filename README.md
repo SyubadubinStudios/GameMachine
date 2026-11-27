@@ -12,23 +12,25 @@
 
 ---
 
-## Download & Install (Zero-Prerequisite Self-Contained Installers — `v2.0.0`)
+## Download & Install (Zero-Prerequisite Self-Contained Installers — `v2.1.0`)
 
-Grab the ready-to-play installer for your platform from **[GitHub Releases (`v2.0.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.0.0)** — `.NET 10` runtime, fonts, GLSL shaders, **12 Blender 3D models**, **15 bespoke 2D artworks**, official App Icon, and **5 bundled official Mods (105 total playable games)** are all included!
+Grab the ready-to-play installer for your platform from **[GitHub Releases (`v2.1.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.1.0)** — `.NET 10` runtime, fonts, GLSL shaders, **12 Blender 3D models**, **12 HD transparent 2D character/enemy sprites**, **15 bespoke 2D cover artworks**, official App Icon, and **5 bundled official Mods (105 total playable games)** are all included!
 
-| Platform | Target RID | Direct Installer Download (`v2.0.0`) | How to Install |
+| Platform | Target RID | Direct Installer Download (`v2.1.0`) | How to Install |
 | :--- | :---: | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.0.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-win-x64-installer.zip) | Extract and double-click **`Install-GameMachine.cmd`** (adds Start Menu & Desktop shortcuts with official icon), or run `GameMachine.exe` directly |
-| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.0.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.0.0-linux-x64-installer.tar.gz && ./install.sh` (creates XDG desktop entry with icon & `gamemachine` CLI) |
-| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.0.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-osx-arm64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
-| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.0.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-osx-x64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
-| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.0.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-services-win-x64.zip) | Optional online EF Core + Orleans + SignalR Rollback Relay server (`GameMachine.Services.exe`) |
-| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.0.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-services-linux-x64.tar.gz) | Optional Linux server or use `docker compose up --build` |
-| **Checksums** | All | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/SHA256SUMS.txt) | Verify package integrity with SHA-256 |
+| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.1.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-win-x64-installer.zip) | Extract and double-click **`Install-GameMachine.cmd`** (adds Start Menu & Desktop shortcuts with official icon), or run `GameMachine.exe` directly |
+| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.1.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.1.0-linux-x64-installer.tar.gz && ./install.sh` (creates XDG desktop entry with icon & `gamemachine` CLI) |
+| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.1.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-arm64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
+| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.1.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-x64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
+| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.1.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-win-x64.zip) | Optional online EF Core + Orleans + SignalR Rollback Relay server (`GameMachine.Services.exe`) |
+| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.1.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-linux-x64.tar.gz) | Optional Linux server or use `docker compose up --build` |
+| **Checksums** | All | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/SHA256SUMS.txt) | Verify package integrity with SHA-256 |
 
 ---
 
-## What's New in `v2.0.0`
+## What's New in `v2.1.0` & `v2.0.0`
+
+- **HD 2D Character, Enemy & Boss Sprite Overhaul (`v2.1.0`)**: Replaced all basic geometric characters/enemies across all **17 2D engines (70+ games)** with **12 cel-shaded transparent HD sprites** (Trilinear-mipmapped) + **`SpriteRenderer2D`** procedural animation (walk bounce, jump elevation, attack lunge + crescent energy arcs, guard shields, stun stars, and upgraded starfighters, scalloped cyber-ghosts, articulated cyber-frogs & centipedes).
 
 - **Online Rollback Netplay (`[N]`)**: GGPO-style deterministic **120Hz Input-Delay + Rollback Netcode** (`12-byte NetInputPacket`, pre-allocated `128-frame` zero-alloc ring buffers, input prediction, misprediction detection & deterministic replay), real-time **SignalR `ArcadeHub` frame relay & RTT sync ping**, dedicated **Online Rollback Netplay Lobby**, and live **Rollback HUD telemetry pill** (`ROOM · PING · DELAY · RB · FRAME`).
 - **About & Cinematic Scrolling Credits (`[C]` / `ABOUT`)**: Parallax deep-space starfield, smooth auto-scrolling credits reel with interactive Fast-Forward (`3.2×`), Rewind, Pause & Restart controls, paired with a live spinning **Blender 3D Syubadubin Golden Coin Emblem**.
@@ -124,7 +126,7 @@ dotnet run --project src/GameMachine.Services -c Release
 docker compose up --build
 
 # Build all self-contained multi-platform installers locally:
-.\scripts\build-installers.ps1 -Version "2.0.0"
+.\scripts\build-installers.ps1 -Version "2.1.0"
 ```
 
 ---
