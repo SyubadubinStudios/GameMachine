@@ -242,19 +242,37 @@ public sealed class CoreBurrowerGame : IArcadeGame
         if (_pumpTimer > 0f)
             Raylib.DrawLineEx(_pos, _pos + _facing * 92f, 5f, Palette.ElectricCobalt);
 
-        // Enemies
+        // Subterranean Monster Sprites (swell dynamically when pumped!)
         for (int i = 0; i < _foes.Length; i++)
         {
             if (!_foes[i].Active) continue;
-            float r = 14f + _foes[i].Inflate * 10f;
-            Raylib.DrawCircleV(_foes[i].Pos, r, _foes[i].Color);
-            Raylib.DrawCircleV(_foes[i].Pos + new Vector2(-4, -3), 3f, Palette.WarmIvory);
-            Raylib.DrawCircleV(_foes[i].Pos + new Vector2(4, -3), 3f, Palette.WarmIvory);
+            float sz = 42f + _foes[i].Inflate * 26f;
+            float face = _pos.X >= _foes[i].Pos.X ? 1f : -1f;
+            SpriteRenderer2D.DrawCenteredSprite(
+                ctx.Assets,
+                "spr_dungeon_monster",
+                _foes[i].Pos,
+                sizePx: sz,
+                facing: face,
+                accentColor: _foes[i].Color,
+                time: ctx.ElapsedSeconds + i * 0.4f,
+                hoverBob: true,
+                hurtFlash: _foes[i].Inflate > 0.25f,
+                tintStrength: 0.26f);
         }
 
-        // Burrower hero
-        Raylib.DrawCircleV(_pos, 15f, Palette.ElectricCobalt);
-        Raylib.DrawCircleV(_pos + _facing * 7f, 5f, Palette.MarqueeAmber);
+        // Subterranean Explorer Hero Sprite
+        SpriteRenderer2D.DrawCenteredSprite(
+            ctx.Assets,
+            "spr_dungeon_hero",
+            _pos,
+            sizePx: 46f,
+            facing: _facing.X < -0.1f ? -1f : 1f,
+            accentColor: Palette.ElectricCobalt,
+            time: ctx.ElapsedSeconds,
+            hoverBob: ctx.Input.P1.Move.LengthSquared() > 0.05f,
+            tintStrength: 0.14f,
+            showAuraRing: true);
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }
 

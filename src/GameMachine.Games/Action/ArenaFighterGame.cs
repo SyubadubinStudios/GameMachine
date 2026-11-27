@@ -296,24 +296,30 @@ public sealed class ArenaFighterGame : IArcadeGame
 
     private void DrawDuelist(GameContext ctx, Duelist d)
     {
-        Vector2 p = d.Pos;
-        Raylib.DrawEllipse((int)p.X, (int)FloorY + 4, 34, 10, Palette.WithAlpha(Color.Black, 145));
+        string sprKey = _theme.IsWeaponDuel ? "spr_katana_hero" : "spr_brawler_hero";
+        float zElev = MathF.Max(0f, FloorY - d.Pos.Y);
+        Vector2 footPos = new(d.Pos.X, FloorY);
+        bool moving = MathF.Abs(d.Vel.X) > 25f;
+        bool isP2 = d.Color.Equals(_theme.P2Color) && !_theme.P1Color.Equals(_theme.P2Color);
 
-        Color c = d.StunTimer > 0f ? Palette.WarmIvory : d.Color;
-        Raylib.DrawRectangleRounded(new Rectangle(p.X - 20, p.Y - 92, 40, 88), 0.25f, 6, c);
-        Raylib.DrawCircleV(new Vector2(p.X, p.Y - 108), 16f, Palette.WarmIvory);
-        Raylib.DrawRectangle((int)(p.X + (d.Facing > 0 ? 2 : -16)), (int)(p.Y - 113), 14, 6, Palette.MarqueeAmber);
-
-        if (d.Guarding)
-            Raylib.DrawCircleLines((int)(p.X + d.Facing * 24), (int)(p.Y - 56), 34f, Palette.ElectricCobalt);
-
-        if (d.AtkTimer > 0f)
-        {
-            float len = _theme.IsWeaponDuel ? 115f : 68f;
-            Vector2 start = new(p.X + d.Facing * 18f, p.Y - 62f);
-            Vector2 end = start + new Vector2(d.Facing * len, d.HeavyAtk ? -14f : 4f);
-            Raylib.DrawLineEx(start, end, _theme.IsWeaponDuel ? 7f : 12f, d.HeavyAtk ? Palette.MarqueeAmber : Palette.WarmIvory);
-        }
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            sprKey,
+            footPos,
+            heightPx: 186f,
+            facing: d.Facing,
+            accentColor: d.Color,
+            time: ctx.ElapsedSeconds,
+            zElevation: zElev,
+            isMoving: moving,
+            attackTimer: d.AtkTimer,
+            heavyAttack: d.HeavyAtk,
+            swordArc: _theme.IsWeaponDuel,
+            hurtFlash: d.StunTimer > 0f,
+            guarding: d.Guarding,
+            stunned: d.StunTimer > 0.08f,
+            tintStrength: isP2 ? 0.38f : 0.14f,
+            showGroundRing: true);
     }
 
     public string GetObjectiveText(GameContext ctx) =>

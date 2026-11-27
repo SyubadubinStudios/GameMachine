@@ -188,21 +188,53 @@ public sealed class BubblePopperGame : IArcadeGame
         for (int i = 0; i < _critters.Length; i++)
             if (_critters[i].Active)
             {
-                Raylib.DrawCircleV(_critters[i].Pos, 16f, _theme.CritterCol);
-                Raylib.DrawCircleV(_critters[i].Pos + new Vector2(-4, -4), 3f, Palette.WarmIvory);
-                Raylib.DrawCircleV(_critters[i].Pos + new Vector2(4, -4), 3f, Palette.WarmIvory);
+                SpriteRenderer2D.DrawCharacter(
+                    ctx.Assets,
+                    "spr_dungeon_monster",
+                    _critters[i].Pos + new Vector2(0, 18f),
+                    heightPx: 50f,
+                    facing: _critters[i].DirX,
+                    accentColor: _theme.CritterCol,
+                    time: ctx.ElapsedSeconds + i * 0.4f,
+                    isMoving: true,
+                    tintStrength: 0.18f);
             }
 
         for (int i = 0; i < _bubbles.Length; i++)
             if (_bubbles[i].Active)
             {
-                Raylib.DrawCircleV(_bubbles[i].Pos, 22f, Palette.WithAlpha(_theme.BubbleCol, _bubbles[i].HasFoe ? (byte)135 : (byte)80));
-                Raylib.DrawCircleLines((int)_bubbles[i].Pos.X, (int)_bubbles[i].Pos.Y, 22f, Palette.WarmIvory);
-                if (_bubbles[i].HasFoe) Raylib.DrawCircleV(_bubbles[i].Pos, 11f, _theme.CritterCol);
+                Vector2 bp = _bubbles[i].Pos;
+                if (_bubbles[i].HasFoe)
+                {
+                    SpriteRenderer2D.DrawCenteredSprite(
+                        ctx.Assets,
+                        "spr_dungeon_monster",
+                        bp,
+                        sizePx: 30f,
+                        facing: 1f,
+                        accentColor: _theme.CritterCol,
+                        time: ctx.ElapsedSeconds,
+                        rotationDeg: MathF.Sin(ctx.ElapsedSeconds * 8f + i) * 14f,
+                        tintStrength: 0.2f,
+                        drawShadow: false);
+                }
+                Raylib.DrawCircleV(bp, 23f, Palette.WithAlpha(_theme.BubbleCol, _bubbles[i].HasFoe ? (byte)115 : (byte)75));
+                Raylib.DrawCircleLines((int)bp.X, (int)bp.Y, 23f, Palette.WarmIvory);
+                Raylib.DrawCircleV(bp + new Vector2(-7, -7), 4.5f, Palette.WithAlpha(Palette.WarmIvory, 170));
             }
 
-        Raylib.DrawCircleV(_pos, 17f, _theme.HeroCol);
-        Raylib.DrawCircleV(_pos + new Vector2(_facing * 6, -4), 4f, Palette.WarmIvory);
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            "spr_dungeon_hero",
+            _pos + new Vector2(0, 20f),
+            heightPx: 58f,
+            facing: _facing,
+            accentColor: _theme.HeroCol,
+            time: ctx.ElapsedSeconds,
+            zElevation: _grounded ? 0f : 10f,
+            isMoving: MathF.Abs(_vel.X) > 20f,
+            tintStrength: 0.18f,
+            showGroundRing: true);
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }
 

@@ -180,18 +180,55 @@ public sealed class TwinStickArenaGame : IArcadeGame
         for (int i = 0; i < _enemies.Length; i++)
         {
             if (!_enemies[i].Active) continue;
-            float r = _enemies[i].IsBoss ? 42f : 15f;
-            Color c = _enemies[i].IsBoss ? _theme.BossCol : _theme.SwarmCol;
-            Raylib.DrawPoly(_enemies[i].Pos, _enemies[i].IsBoss ? 8 : 5, r, ctx.ElapsedSeconds * 90f, c);
-            Raylib.DrawPolyLinesEx(_enemies[i].Pos, _enemies[i].IsBoss ? 8 : 5, r, ctx.ElapsedSeconds * 90f, 2f, Palette.WarmIvory);
+            bool isBoss = _enemies[i].IsBoss;
+            float face = _p1.X >= _enemies[i].Pos.X ? 1f : -1f;
+            SpriteRenderer2D.DrawCenteredSprite(
+                ctx.Assets,
+                isBoss ? "spr_brawler_boss" : "spr_trooper_enemy",
+                _enemies[i].Pos,
+                sizePx: isBoss ? 112f : 48f,
+                facing: face,
+                accentColor: isBoss ? _theme.BossCol : _theme.SwarmCol,
+                time: ctx.ElapsedSeconds + i * 0.3f,
+                hoverBob: true,
+                tintStrength: isBoss ? 0.20f : 0.26f,
+                showAuraRing: isBoss);
         }
 
         for (int i = 0; i < _bullets.Length; i++)
-            if (_bullets[i].Active) Raylib.DrawCircleV(_bullets[i].Pos, 4.5f, Palette.MarqueeAmber);
+            if (_bullets[i].Active)
+            {
+                Raylib.DrawCircleV(_bullets[i].Pos, 6f, Palette.WithAlpha(Palette.MarqueeAmber, 125));
+                Raylib.DrawCircleV(_bullets[i].Pos, 3.2f, Palette.WarmIvory);
+            }
 
-        Raylib.DrawCircleV(_p1, 16f, _theme.HeroCol);
-        Raylib.DrawLineEx(_p1, _p1 + _aimDir * 28f, 4f, Palette.WarmIvory);
-        if (ctx.TwoPlayerMode) Raylib.DrawCircleV(_p2, 16f, Palette.PhosphorMint);
+        // Aim laser + Hero Commando Sprite
+        Raylib.DrawLineEx(_p1, _p1 + _aimDir * 44f, 2.2f, Palette.WithAlpha(Palette.MarqueeAmber, 165));
+        SpriteRenderer2D.DrawCenteredSprite(
+            ctx.Assets,
+            "spr_commando_hero",
+            _p1,
+            sizePx: 56f,
+            facing: _aimDir.X >= 0f ? 1f : -1f,
+            accentColor: _theme.HeroCol,
+            time: ctx.ElapsedSeconds,
+            hoverBob: ctx.Input.P1.Move.LengthSquared() > 0.05f,
+            tintStrength: 0.20f,
+            showAuraRing: true);
+        if (ctx.TwoPlayerMode)
+        {
+            SpriteRenderer2D.DrawCenteredSprite(
+                ctx.Assets,
+                "spr_commando_hero",
+                _p2,
+                sizePx: 56f,
+                facing: _aimDir.X >= 0f ? 1f : -1f,
+                accentColor: Palette.PhosphorMint,
+                time: ctx.ElapsedSeconds + 0.5f,
+                hoverBob: true,
+                tintStrength: 0.32f,
+                showAuraRing: true);
+        }
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }

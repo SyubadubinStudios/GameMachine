@@ -119,13 +119,36 @@ public sealed class CyberSportsGame : IArcadeGame
 
         DrawHelpers.DrawCenteredText(ctx.Assets.DisplayFont, $"{_s1}  —  {_s2}", 640, 88, 48, 2f, Palette.MarqueeAmber);
 
-        Raylib.DrawCircleV(_p1, 24f, _theme.P1Col);
-        Raylib.DrawCircleLines((int)_p1.X, (int)_p1.Y, 28f, Palette.WarmIvory);
-        Raylib.DrawCircleV(_p2, 24f, _theme.P2Col);
-        Raylib.DrawCircleLines((int)_p2.X, (int)_p2.Y, 28f, Palette.WarmIvory);
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            "spr_cyber_athlete",
+            _p1 + new Vector2(0, 32f),
+            heightPx: 88f,
+            facing: 1f,
+            accentColor: _theme.P1Col,
+            time: ctx.ElapsedSeconds,
+            isMoving: ctx.Input.P1.Move.LengthSquared() > 0.05f,
+            tintStrength: 0.22f,
+            showGroundRing: true);
 
-        Raylib.DrawCircleV(_disc, 14f, _theme.DiscCol);
-        Raylib.DrawCircleV(_disc, 7f, Palette.WarmIvory);
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            "spr_cyber_athlete",
+            _p2 + new Vector2(0, 32f),
+            heightPx: 88f,
+            facing: -1f,
+            accentColor: _theme.P2Col,
+            time: ctx.ElapsedSeconds + 0.7f,
+            isMoving: true,
+            tintStrength: 0.36f,
+            showGroundRing: true);
+
+        // Spinning glowing cyber disc
+        Raylib.DrawCircleV(_disc, 17f, Palette.WithAlpha(_theme.DiscCol, 85));
+        Raylib.DrawCircleV(_disc, 13f, _theme.DiscCol);
+        Raylib.DrawCircleLines((int)_disc.X, (int)_disc.Y, 13f, Palette.WarmIvory);
+        Raylib.DrawRing(_disc, 5f, 8f, ctx.ElapsedSeconds * 420f, ctx.ElapsedSeconds * 420f + 220f, 12, Palette.MarqueeAmber);
+        Raylib.DrawCircleV(_disc, 4f, Palette.WarmIvory);
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }
 

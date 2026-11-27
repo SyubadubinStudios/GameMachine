@@ -202,10 +202,31 @@ public sealed class DungeonBomberGame : IArcadeGame
 
         for (int i = 0; i < _foes.Length; i++)
             if (_foes[i].Active)
-                Raylib.DrawCircleV(_foes[i].Pos, 15f, _theme.FoeCol);
+            {
+                SpriteRenderer2D.DrawCenteredSprite(
+                    ctx.Assets,
+                    "spr_dungeon_monster",
+                    _foes[i].Pos,
+                    sizePx: 44f,
+                    facing: _foes[i].Dir.X < 0f ? -1f : 1f,
+                    accentColor: _theme.FoeCol,
+                    time: ctx.ElapsedSeconds + i * 0.4f,
+                    hoverBob: true,
+                    tintStrength: 0.22f);
+            }
 
-        Raylib.DrawCircleV(_pos, 15f, _theme.HeroCol);
-        Raylib.DrawCircleLines((int)_pos.X, (int)_pos.Y, 15f, Palette.WarmIvory);
+        float heroFace = ctx.Input.P1.Move.X < -0.1f ? -1f : 1f;
+        SpriteRenderer2D.DrawCenteredSprite(
+            ctx.Assets,
+            "spr_dungeon_hero",
+            _pos,
+            sizePx: 48f,
+            facing: heroFace,
+            accentColor: _theme.HeroCol,
+            time: ctx.ElapsedSeconds,
+            hoverBob: ctx.Input.P1.Move.LengthSquared() > 0.05f,
+            tintStrength: 0.16f,
+            showAuraRing: true);
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }
 

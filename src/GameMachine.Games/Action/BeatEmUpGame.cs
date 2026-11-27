@@ -329,28 +329,34 @@ public sealed class BeatEmUpGame : IArcadeGame
     {
         float scale = f.IsBoss ? 1.55f : (f.IsHeavy ? 1.22f : 1.0f);
         Vector2 p = f.Pos;
-        // Ground contact shadow
-        Raylib.DrawEllipse((int)p.X, (int)p.Y + 4, (int)(24 * scale), (int)(9 * scale), Palette.WithAlpha(Color.Black, 135));
+        string sprKey = isHero
+            ? (_theme.HasSwordArc ? "spr_katana_hero" : "spr_brawler_hero")
+            : (f.IsBoss ? "spr_brawler_boss" : "spr_brawler_thug");
 
-        float y = p.Y - f.Z;
-        Color body = f.HurtTimer > 0f ? Palette.WarmIvory : f.Color;
-        Raylib.DrawRectangleRounded(new Rectangle(p.X - 16 * scale, y - 56 * scale, 32 * scale, 52 * scale), 0.25f, 6, body);
-        Raylib.DrawCircleV(new Vector2(p.X, y - 66 * scale), 13f * scale, isHero ? Palette.WarmIvory : Palette.AnodizedSteel);
-        // Visor / headband
-        Raylib.DrawRectangle((int)(p.X + (f.Facing > 0 ? 0 : -11 * scale)), (int)(y - 70 * scale), (int)(12 * scale), (int)(5 * scale), Palette.MarqueeAmber);
+        float heightPx = f.IsBoss ? 166f : (f.IsHeavy ? 126f : 108f);
+        bool moving = isHero
+            ? (ctx.Input.P1.Move.LengthSquared() > 0.05f || (ctx.TwoPlayerMode && ctx.Input.P2.Move.LengthSquared() > 0.05f))
+            : f.AttackTimer <= 0f;
 
-        // Strike arc VFX
-        if (f.AttackTimer > 0f)
-        {
-            float reach = (_theme.HasSwordArc ? 85f : 56f) * scale;
-            Vector2 hitPos = new(p.X + f.Facing * reach * 0.72f, y - 38 * scale);
-            Color arcCol = _theme.HasSwordArc ? Palette.ElectricCobalt : Palette.MarqueeAmber;
-            Raylib.DrawCircleV(hitPos, _theme.HasSwordArc ? 28f : 18f, Palette.WithAlpha(arcCol, 150));
-            Raylib.DrawCircleLines((int)hitPos.X, (int)hitPos.Y, _theme.HasSwordArc ? 32f : 22f, Palette.WarmIvory);
-        }
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            sprKey,
+            p,
+            heightPx,
+            f.Facing,
+            f.Color,
+            ctx.ElapsedSeconds,
+            zElevation: f.Z,
+            isMoving: moving,
+            attackTimer: f.AttackTimer,
+            heavyAttack: f.ComboStep == 3 || f.IsBoss,
+            swordArc: isHero && _theme.HasSwordArc,
+            hurtFlash: f.HurtTimer > 0f,
+            tintStrength: isHero ? 0.22f : (f.IsBoss ? 0.18f : 0.28f),
+            showGroundRing: isHero || f.IsBoss);
 
         if (!isHero)
-            DrawHelpers.DrawProgressBar(new Rectangle(p.X - 24 * scale, y - 88 * scale, 48 * scale, 6), f.Hp / (float)f.MaxHp,
+            DrawHelpers.DrawProgressBar(new Rectangle(p.X - 28 * scale, p.Y - f.Z - heightPx - 14f, 56 * scale, 7), f.Hp / (float)f.MaxHp,
                 f.IsBoss ? Palette.MarqueeAmber : Palette.CandyRed, Palette.CabinetVoid, Palette.HairlineBorder);
     }
 

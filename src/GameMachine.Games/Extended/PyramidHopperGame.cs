@@ -198,20 +198,36 @@ public sealed class PyramidHopperGame : IArcadeGame
             }
         }
 
-        // Hazards
+        // Pyramid Imp Hazards (HD Monster Sprites)
         for (int i = 0; i < _hazards.Length; i++)
         {
             if (!_hazards[i].Active) continue;
-            Vector2 hp = CubeTop(_hazards[i].Row, _hazards[i].Col) - new Vector2(0, 14);
-            Raylib.DrawCircleV(hp, 15f, _theme.OrbCol);
-            Raylib.DrawCircleLines((int)hp.X, (int)hp.Y, 15f, Palette.WarmIvory);
+            Vector2 hp = CubeTop(_hazards[i].Row, _hazards[i].Col) - new Vector2(0, 18);
+            SpriteRenderer2D.DrawCenteredSprite(
+                ctx.Assets,
+                "spr_dungeon_monster",
+                hp,
+                sizePx: 44f,
+                facing: (i & 1) == 0 ? 1f : -1f,
+                accentColor: _theme.OrbCol,
+                time: ctx.ElapsedSeconds + i * 0.5f,
+                hoverBob: true,
+                tintStrength: 0.24f);
         }
 
-        // Hero hopper
-        Vector2 heroP = _visualPos - new Vector2(0, 16);
-        Raylib.DrawCircleV(heroP, 17f, _theme.HeroCol);
-        Raylib.DrawCircleV(heroP + new Vector2(-5, -5), 3.5f, Palette.WarmIvory);
-        Raylib.DrawCircleV(heroP + new Vector2(5, -5), 3.5f, Palette.WarmIvory);
+        // Isometric Hero Hopper Sprite
+        Vector2 heroP = _visualPos - new Vector2(0, 24);
+        SpriteRenderer2D.DrawCenteredSprite(
+            ctx.Assets,
+            "spr_dungeon_hero",
+            heroP,
+            sizePx: 60f,
+            facing: ctx.Input.P1.Move.X < -0.1f ? -1f : 1f,
+            accentColor: _theme.HeroCol,
+            time: ctx.ElapsedSeconds,
+            hoverBob: true,
+            tintStrength: 0.12f,
+            showAuraRing: false);
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }

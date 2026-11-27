@@ -271,16 +271,13 @@ public sealed class StarVanguardGame : IArcadeGame
             Raylib.DrawRectangle((int)(_shipPos.X - w * 0.45f), 54, (int)(w * 0.9f), (int)(_shipPos.Y - 54), Palette.WarmIvory);
         }
 
-        // Invaders
+        // Invaders (Detailed Flapping Insectoid Aliens)
         for (int i = 0; i < _enemies.Length; i++)
         {
             ref readonly Invader e = ref _enemies[i];
             if (!e.Active) continue;
             Color col = e.Type == 2 ? Palette.MarqueeAmber : (e.Type == 1 ? Palette.CandyRed : Palette.RoyalViolet);
-            Vector2 p = e.Pos;
-            Raylib.DrawTriangle(p + new Vector2(0, 16), p + new Vector2(18, -10), p + new Vector2(-18, -10), col);
-            Raylib.DrawTriangle(p + new Vector2(0, -16), p + new Vector2(-12, 2), p + new Vector2(12, 2), Palette.WarmIvory);
-            if (e.Type == 2) Raylib.DrawCircleLines((int)p.X, (int)p.Y, 22f, Palette.WithAlpha(Palette.MarqueeAmber, 120));
+            SpriteRenderer2D.DrawAlienInvader(e.Pos, e.Type, col, ctx.ElapsedSeconds + i * 0.25f, e.Type == 2 ? 1.12f : 0.95f);
         }
 
         // Bullets
@@ -293,25 +290,19 @@ public sealed class StarVanguardGame : IArcadeGame
             Raylib.DrawCircleV(b.Pos, 2f, Palette.WarmIvory);
         }
 
-        // Player Vanguard Ship
-        if (_invuln <= 0f || ((int)(ctx.ElapsedSeconds * 18f) & 1) == 0)
+        // Player Vanguard Ship (Swept-Wing Starfighter + Ion Thrusters + Invuln Shield)
         {
-            DrawShip(_shipPos, Palette.ElectricCobalt);
+            SpriteRenderer2D.DrawStarfighter(_shipPos, -MathF.PI * 0.5f, Palette.ElectricCobalt, Palette.MarqueeAmber, 1.0f, ctx.ElapsedSeconds);
             if (_dualFighter)
             {
-                DrawShip(_shipPos + new Vector2(-24, 8), Palette.PhosphorMint, 0.72f);
-                DrawShip(_shipPos + new Vector2(24, 8), Palette.PhosphorMint, 0.72f);
+                SpriteRenderer2D.DrawStarfighter(_shipPos + new Vector2(-28, 10), -MathF.PI * 0.5f, Palette.PhosphorMint, Palette.MarqueeAmber, 0.70f, ctx.ElapsedSeconds);
+                SpriteRenderer2D.DrawStarfighter(_shipPos + new Vector2(28, 10), -MathF.PI * 0.5f, Palette.PhosphorMint, Palette.MarqueeAmber, 0.70f, ctx.ElapsedSeconds);
             }
+            if (_invuln > 0f)
+                Raylib.DrawCircleLines((int)_shipPos.X, (int)_shipPos.Y, 28f, Palette.WithAlpha(Palette.PhosphorMint, 175));
         }
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
-    }
-
-    private static void DrawShip(Vector2 p, Color wing, float sc = 1f)
-    {
-        Raylib.DrawTriangle(p + new Vector2(0, -22 * sc), p + new Vector2(-20 * sc, 16 * sc), p + new Vector2(20 * sc, 16 * sc), wing);
-        Raylib.DrawTriangle(p + new Vector2(0, -14 * sc), p + new Vector2(-8 * sc, 12 * sc), p + new Vector2(8 * sc, 12 * sc), Palette.WarmIvory);
-        Raylib.DrawCircleV(p + new Vector2(0, 18 * sc), 5f * sc, Palette.MarqueeAmber);
     }
 
     public string GetObjectiveText(GameContext ctx) =>

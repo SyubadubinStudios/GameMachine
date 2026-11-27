@@ -333,22 +333,42 @@ public sealed class RunAndGunGame : IArcadeGame
             Raylib.DrawRectangleRoundedLinesEx(Platforms[i], 0.25f, 4, 1.5f, Palette.MarqueeAmber);
         }
 
-        // Enemies
+        // Enemies (HD Cyber Troopers!)
         for (int i = 0; i < _enemies.Length; i++)
         {
             if (!_enemies[i].Active) continue;
             Vector2 p = _enemies[i].Pos;
-            Raylib.DrawRectangleRounded(new Rectangle(p.X - 15, p.Y - 22, 30, 44), 0.2f, 4, _theme.EnemyColor);
-            Raylib.DrawCircleV(p + new Vector2(0, -28), 10f, Palette.WarmIvory);
+            SpriteRenderer2D.DrawCharacter(
+                ctx.Assets,
+                "spr_trooper_enemy",
+                p + new Vector2(0, 22f),
+                heightPx: 88f,
+                facing: -1f,
+                accentColor: _theme.EnemyColor,
+                time: ctx.ElapsedSeconds + i * 0.4f,
+                isMoving: true,
+                tintStrength: 0.18f);
         }
 
-        // Boss Dreadnought / Plasma Core
+        // Boss Hover Dreadnought / Plasma Warship!
         if (_bossHp > 0)
         {
-            Raylib.DrawRectangleRounded(new Rectangle(_bossPos.X - 75, _bossPos.Y - 72, 150, 144), 0.16f, 8, _theme.BossColor);
-            Raylib.DrawRectangleRoundedLinesEx(new Rectangle(_bossPos.X - 75, _bossPos.Y - 72, 150, 144), 0.16f, 8, 3f, Palette.MarqueeAmber);
-            Raylib.DrawCircleV(_bossPos + new Vector2(-28, 0), 26f, Palette.CandyRed);
-            Raylib.DrawCircleV(_bossPos + new Vector2(-28, 0), 12f, Palette.WarmIvory);
+            SpriteRenderer2D.DrawCenteredSprite(
+                ctx.Assets,
+                "spr_dreadnought_boss",
+                _bossPos,
+                sizePx: 215f,
+                facing: -1f,
+                accentColor: _theme.BossColor,
+                time: ctx.ElapsedSeconds,
+                hoverBob: true,
+                tintStrength: 0.16f,
+                spriteFacesLeft: true,
+                drawShadow: false);
+
+            // Pulsing energy reactor glow on front core
+            float corePulse = 14f + 4f * MathF.Sin(ctx.ElapsedSeconds * 12f);
+            Raylib.DrawCircleV(_bossPos + new Vector2(-42f, -4f), corePulse, Palette.WithAlpha(Palette.CandyRed, 95));
             DrawHelpers.DrawProgressBar(new Rectangle(390, 66, 500, 16), _bossHp / (float)_bossMaxHp, Palette.CandyRed, Palette.AnodizedSteel, Palette.MarqueeAmber);
             DrawHelpers.DrawCenteredText(ctx.Assets.DisplayFont, _theme.BossTitle, 640, 84, 20, 1.5f, Palette.MarqueeAmber);
         }
@@ -358,15 +378,39 @@ public sealed class RunAndGunGame : IArcadeGame
         {
             if (!_shots[i].Active) continue;
             Color c = _shots[i].Enemy ? Palette.CandyRed : (_shots[i].Heavy ? Palette.MarqueeAmber : Palette.PhosphorMint);
-            Raylib.DrawCircleV(_shots[i].Pos, _shots[i].Heavy ? 8f : 4.5f, c);
+            Raylib.DrawCircleV(_shots[i].Pos, _shots[i].Heavy ? 9f : 5.5f, Palette.WithAlpha(c, 120));
+            Raylib.DrawCircleV(_shots[i].Pos, _shots[i].Heavy ? 5.5f : 3.2f, Palette.WarmIvory);
         }
 
-        // Commando Hero
-        if (_invuln <= 0f || ((int)(ctx.ElapsedSeconds * 16f) & 1) == 0)
+        // Commando Hero (HD Tactical Commando Sprite + Aim Laser + Invuln Shield Halo!)
         {
-            Raylib.DrawRectangleRounded(new Rectangle(_p1Pos.X - 14, _p1Pos.Y - 22, 28, 44), 0.25f, 4, _theme.HeroColor);
-            Raylib.DrawCircleV(_p1Pos + new Vector2(0, -28), 11f, Palette.WarmIvory);
-            Raylib.DrawLineEx(_p1Pos + new Vector2(0, -6), _p1Pos + new Vector2(0, -6) + _p1Aim * 28f, 5f, Palette.MarqueeAmber);
+            float aimFace = _p1Aim.X >= -0.05f ? 1f : -1f;
+            bool moving = MathF.Abs(_p1Vel.X) > 20f;
+            SpriteRenderer2D.DrawCharacter(
+                ctx.Assets,
+                "spr_commando_hero",
+                _p1Pos + new Vector2(0, 22f),
+                heightPx: 94f,
+                facing: aimFace,
+                accentColor: _theme.HeroColor,
+                time: ctx.ElapsedSeconds,
+                zElevation: _grounded ? 0f : 12f,
+                isMoving: moving,
+                attackTimer: _fireCd > 0.06f ? 0.12f : 0f,
+                tintStrength: 0.14f,
+                showGroundRing: true);
+
+            if (_invuln > 0f)
+            {
+                float pulse = 0.55f + 0.45f * MathF.Sin(ctx.ElapsedSeconds * 18f);
+                Raylib.DrawCircleLines((int)_p1Pos.X, (int)(_p1Pos.Y - 24f), 46f, Palette.WithAlpha(Palette.PhosphorMint, (byte)(180 * pulse)));
+            }
+
+            // Subtle aiming laser reticle line
+            Vector2 muzzle = _p1Pos + new Vector2(aimFace * 30f, -20f);
+            Raylib.DrawLineEx(muzzle, muzzle + _p1Aim * 38f, 2f, Palette.WithAlpha(Palette.MarqueeAmber, 165));
+            if (_fireCd > 0.07f)
+                Raylib.DrawCircleV(muzzle + _p1Aim * 10f, 8f, Palette.WithAlpha(Palette.MarqueeAmber, 185));
         }
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);

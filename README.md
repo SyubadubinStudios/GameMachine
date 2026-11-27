@@ -76,9 +76,18 @@ Grab the ready-to-play installer for your platform from **[GitHub Releases (`v2.
 | :---: | :---: |
 | ![Crisis Protocol 3D](docs/screenshots/07-game-crisis-protocol-3d.png) | ![Prism Pyramid](docs/screenshots/12-game-prism-pyramid.png) |
 
-| Neon Muncher (Classic Maze) | Bahasa Indonesia Mode (`[F2]`) |
+| Neon Muncher (Metallic Chomper & Scalloped Cyber-Ghosts) | Bahasa Indonesia Mode (`[F2]`) |
 | :---: | :---: |
 | ![Neon Muncher](docs/screenshots/04-game-neon-muncher.png) | ![Indonesian Hub](docs/screenshots/08-hub-indonesian.png) |
+
+### Upgraded HD 2D Character & Enemy Sprites (`SpriteRenderer2D` + 12 Transparent HD Sprites)
+| Metro Brawlers (Street Brawler vs Cyberpunk Thugs) | Ronin Clash (Cyber Ronin Katana 1v1 Duel) |
+| :---: | :---: |
+| ![Metro Brawlers HD 2D](docs/screenshots/19-game-metro-brawlers-hd2d.png) | ![Ronin Clash HD 2D](docs/screenshots/20-game-ronin-clash-hd2d.png) |
+
+| Chrome Commando (Tactical Commando vs Cyber Troopers) | Bistro Blitz (Master Chef vs Fiery Chili Food-Bots) |
+| :---: | :---: |
+| ![Chrome Commando HD 2D](docs/screenshots/21-game-chrome-commando-hd2d.png) | ![Bistro Blitz HD 2D](docs/screenshots/22-game-bistro-blitz-hd2d.png) |
 
 ---
 

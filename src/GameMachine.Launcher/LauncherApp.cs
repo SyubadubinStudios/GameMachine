@@ -584,7 +584,27 @@ public sealed class LauncherApp : IDisposable
         _menuScreens.ResetCreditsScroll(initialScroll: 455f);
         RenderAndSave("18-about-scrolling-credits.png", 18);
 
-        // 14. Bahasa Indonesia 100-Game Hub
+        // 14. Upgraded HD 2D Sprite Gameplay Showcases!
+        LaunchGame(_catalog.First(g => g.Id == "neon-muncher"), false);
+        RenderAndSave("04-game-neon-muncher.png", 24);
+
+        LaunchGame(_catalog.First(g => g.Id == "metro-brawlers"), true);
+        _ctx.AddScore(2450, new Vector2(540, 440));
+        RenderAndSave("19-game-metro-brawlers-hd2d.png", 34);
+
+        LaunchGame(_catalog.First(g => g.Id == "ronin-clash"), true);
+        _ctx.AddScore(3100, new Vector2(640, 400));
+        RenderAndSave("20-game-ronin-clash-hd2d.png", 26);
+
+        LaunchGame(_catalog.First(g => g.Id == "chrome-commando"), false);
+        _ctx.AddScore(1850, new Vector2(420, 460));
+        RenderAndSave("21-game-chrome-commando-hd2d.png", 44);
+
+        LaunchGame(_catalog.First(g => g.Id == "bistro-blitz"), false);
+        _ctx.AddScore(1620, new Vector2(640, 420));
+        RenderAndSave("22-game-bistro-blitz-hd2d.png", 26);
+
+        // 15. Bahasa Indonesia 100-Game Hub
         _screen = AppScreen.Hub;
         _settings.Language = AppLanguage.Indonesian;
         Localization.Current = AppLanguage.Indonesian;

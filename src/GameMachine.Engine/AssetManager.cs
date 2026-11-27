@@ -57,6 +57,20 @@ public sealed class AssetManager : IDisposable
         LoadTexture("art_prism_pyramid",    "Sprites/Art/art_prism_pyramid.png");
         LoadTexture("art_dino_strikers",    "Sprites/Art/art_dino_strikers.png");
 
+        // High-Craft 2D Character, Enemy & Boss Sprites (transparent PNGs with Trilinear Mipmaps for crisp downscaling)
+        LoadTexture("spr_brawler_hero",     "Sprites/Entities/spr_brawler_hero.png", mipmaps: true);
+        LoadTexture("spr_katana_hero",      "Sprites/Entities/spr_katana_hero.png", mipmaps: true);
+        LoadTexture("spr_brawler_thug",     "Sprites/Entities/spr_brawler_thug.png", mipmaps: true);
+        LoadTexture("spr_brawler_boss",     "Sprites/Entities/spr_brawler_boss.png", mipmaps: true);
+        LoadTexture("spr_commando_hero",    "Sprites/Entities/spr_commando_hero.png", mipmaps: true);
+        LoadTexture("spr_trooper_enemy",    "Sprites/Entities/spr_trooper_enemy.png", mipmaps: true);
+        LoadTexture("spr_dreadnought_boss", "Sprites/Entities/spr_dreadnought_boss.png", mipmaps: true);
+        LoadTexture("spr_chef_hero",        "Sprites/Entities/spr_chef_hero.png", mipmaps: true);
+        LoadTexture("spr_food_bot",         "Sprites/Entities/spr_food_bot.png", mipmaps: true);
+        LoadTexture("spr_dungeon_hero",     "Sprites/Entities/spr_dungeon_hero.png", mipmaps: true);
+        LoadTexture("spr_dungeon_monster",  "Sprites/Entities/spr_dungeon_monster.png", mipmaps: true);
+        LoadTexture("spr_cyber_athlete",    "Sprites/Entities/spr_cyber_athlete.png", mipmaps: true);
+
         string litVs = Path.Combine(_assetsRoot, "Shaders", "lit3d.vs");
         string litFs = Path.Combine(_assetsRoot, "Shaders", "lit3d.fs");
         if (File.Exists(litVs) && File.Exists(litFs))
@@ -141,14 +155,22 @@ public sealed class AssetManager : IDisposable
         return Raylib.GetFontDefault();
     }
 
-    private void LoadTexture(string key, string relativePath)
+    private void LoadTexture(string key, string relativePath, bool mipmaps = false)
     {
         string full = Path.Combine(_assetsRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(full)) return;
         Texture2D t = Raylib.LoadTexture(full);
         if (t.Id != 0)
         {
-            Raylib.SetTextureFilter(t, TextureFilter.Bilinear);
+            if (mipmaps)
+            {
+                Raylib.GenTextureMipmaps(ref t);
+                Raylib.SetTextureFilter(t, TextureFilter.Trilinear);
+            }
+            else
+            {
+                Raylib.SetTextureFilter(t, TextureFilter.Bilinear);
+            }
             _textures[key] = t;
         }
     }

@@ -226,30 +226,58 @@ public sealed class IronGirderGame : IArcadeGame
                 Raylib.DrawLineEx(new Vector2(l.X - 14, ry), new Vector2(l.X + 14, ry), 2.5f, Palette.WarmIvory);
         }
 
-        // Summit Beacon + Apex Mech
-        Raylib.DrawCircleV(new Vector2(640f, FloorY[5] - 28f), 16f, Palette.PhosphorMint);
-        Raylib.DrawRectangle(205, (int)(FloorY[4] - 58), 58, 58, Palette.RoyalViolet);
-        Raylib.DrawCircle(224, (int)(FloorY[4] - 38), 6, Palette.MarqueeAmber);
-        Raylib.DrawCircle(244, (int)(FloorY[4] - 38), 6, Palette.MarqueeAmber);
+        // Summit Rescue Crystal Beacon + Towering Apex Mech Boss!
+        float bPulse = 16f + 4f * MathF.Sin(ctx.ElapsedSeconds * 6f);
+        Raylib.DrawCircleV(new Vector2(640f, FloorY[5] - 28f), bPulse + 8f, Palette.WithAlpha(Palette.PhosphorMint, 55));
+        Raylib.DrawPoly(new Vector2(640f, FloorY[5] - 28f), 6, bPulse, ctx.ElapsedSeconds * 60f, Palette.PhosphorMint);
+        Raylib.DrawPolyLinesEx(new Vector2(640f, FloorY[5] - 28f), 6, bPulse, ctx.ElapsedSeconds * 60f, 2f, Palette.WarmIvory);
 
-        // Barrels
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            "spr_brawler_boss",
+            new Vector2(236f, FloorY[4]),
+            heightPx: 94f,
+            facing: 1f,
+            accentColor: Palette.RoyalViolet,
+            time: ctx.ElapsedSeconds,
+            attackTimer: _spawnTimer < 0.25f ? 0.2f : 0f,
+            heavyAttack: true,
+            tintStrength: 0.22f);
+
+        // Rolling Hazard Barrels
         for (int i = 0; i < _barrels.Length; i++)
         {
             if (!_barrels[i].Active) continue;
             Vector2 bp = _barrels[i].Pos;
-            Raylib.DrawCircleV(bp, 15f, Palette.SunsetCoral);
-            Raylib.DrawCircleLines((int)bp.X, (int)bp.Y, 15f, Palette.MarqueeAmber);
-            Raylib.DrawLineEx(bp, bp + new Vector2(MathF.Cos(_barrels[i].Spin) * 12f, MathF.Sin(_barrels[i].Spin) * 12f), 2.5f, Palette.WarmIvory);
+            Raylib.DrawCircleV(bp, 16f, Palette.SunsetCoral);
+            Raylib.DrawCircleLines((int)bp.X, (int)bp.Y, 16f, Palette.MarqueeAmber);
+            Raylib.DrawCircleV(bp, 7f, Palette.CabinetIndigo);
+            Raylib.DrawLineEx(bp - new Vector2(MathF.Cos(_barrels[i].Spin) * 13f, MathF.Sin(_barrels[i].Spin) * 13f),
+                bp + new Vector2(MathF.Cos(_barrels[i].Spin) * 13f, MathF.Sin(_barrels[i].Spin) * 13f), 2.5f, Palette.WarmIvory);
         }
 
-        // Climber Hero
-        if (_invuln <= 0f || ((int)(ctx.ElapsedSeconds * 16f) & 1) == 0)
+        // Climber Hero Sprite (always visible, shield halo during invuln)
         {
             Color c = _hammerTimer > 0f ? Palette.MarqueeAmber : Palette.ElectricCobalt;
-            Raylib.DrawRectangleRounded(new Rectangle(_pos.X - 12, _pos.Y - 18, 24, 34), 0.3f, 6, c);
-            Raylib.DrawCircleV(_pos + new Vector2(0, -24), 10f, Palette.WarmIvory);
+            float face = _vel.X < -10f ? -1f : 1f;
+            SpriteRenderer2D.DrawCharacter(
+                ctx.Assets,
+                "spr_commando_hero",
+                _pos + new Vector2(0, 20f),
+                heightPx: 66f,
+                facing: face,
+                accentColor: c,
+                time: ctx.ElapsedSeconds,
+                zElevation: _grounded || _climbing ? 0f : 10f,
+                isMoving: MathF.Abs(_vel.X) > 15f || _climbing,
+                attackTimer: _hammerTimer > 0f ? 0.18f : 0f,
+                tintStrength: _hammerTimer > 0f ? 0.45f : 0.16f,
+                showGroundRing: true);
+
             if (_hammerTimer > 0f)
-                Raylib.DrawCircleLines((int)_pos.X, (int)_pos.Y, 34f, Palette.MarqueeAmber);
+                Raylib.DrawCircleLines((int)_pos.X, (int)_pos.Y, 36f, Palette.MarqueeAmber);
+            else if (_invuln > 0f)
+                Raylib.DrawCircleLines((int)_pos.X, (int)(_pos.Y - 14f), 32f, Palette.WithAlpha(Palette.PhosphorMint, 175));
         }
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);

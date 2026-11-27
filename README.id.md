@@ -76,9 +76,18 @@ Unduh installer sesuai sistem operasi kamu dari **[GitHub Releases (`v2.0.0`)](h
 | :---: | :---: |
 | ![Crisis Protocol 3D](docs/screenshots/07-game-crisis-protocol-3d.png) | ![Prism Pyramid](docs/screenshots/12-game-prism-pyramid.png) |
 
-| Neon Muncher (Labirin Neon) | Hub Utama 105 Game (English) |
+| Neon Muncher (Chomper Metalik & Cyber-Ghosts) | Hub Utama 105 Game (English) |
 | :---: | :---: |
 | ![Neon Muncher](docs/screenshots/04-game-neon-muncher.png) | ![Hub English](docs/screenshots/01-hub-launcher.png) |
+
+### Sprite Karakter & Musuh 2D HD Terbaru (`SpriteRenderer2D` + 12 Sprite Transparan HD)
+| Metro Brawlers (Street Brawler vs Cyberpunk Thugs) | Ronin Clash (Duel Katana Cyber Ronin 1v1) |
+| :---: | :---: |
+| ![Metro Brawlers HD 2D](docs/screenshots/19-game-metro-brawlers-hd2d.png) | ![Ronin Clash HD 2D](docs/screenshots/20-game-ronin-clash-hd2d.png) |
+
+| Chrome Commando (Komando Taktis vs Cyber Troopers) | Bistro Blitz (Master Chef vs Chili Food-Bots) |
+| :---: | :---: |
+| ![Chrome Commando HD 2D](docs/screenshots/21-game-chrome-commando-hd2d.png) | ![Bistro Blitz HD 2D](docs/screenshots/22-game-bistro-blitz-hd2d.png) |
 
 ---
 

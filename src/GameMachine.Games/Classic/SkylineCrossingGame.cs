@@ -196,28 +196,26 @@ public sealed class SkylineCrossingGame : IArcadeGame
                 Raylib.DrawRectangle(x, ly - 2, 32, 3, Palette.WithAlpha(Palette.MarqueeAmber, 95));
         }
 
-        // Draw logs & hover-vehicles
+        // Draw glowing plasma logs & detailed hover-vehicles
         foreach (var o in _objs)
         {
             float y = TopY + o.Lane * LaneH + 9f;
             Rectangle r = new(o.X, y, o.W, LaneH - 18f);
-            Raylib.DrawRectangleRounded(r, 0.3f, 6, o.Color);
             if (!o.IsLog)
             {
-                float headX = o.Speed > 0 ? o.X + o.W - 8f : o.X + 2f;
-                Raylib.DrawRectangle((int)headX, (int)(y + 6), 6, 24, Palette.MarqueeAmber);
+                SpriteRenderer2D.DrawHoverVehicle(r, o.Color, o.Speed > 0);
             }
             else
             {
-                Raylib.DrawRectangleRoundedLinesEx(r, 0.3f, 6, 1.5f, Palette.MarqueeAmber);
+                Raylib.DrawRectangleRounded(r, 0.35f, 6, o.Color);
+                Raylib.DrawRectangleRoundedLinesEx(r, 0.35f, 6, 1.8f, Palette.MarqueeAmber);
+                for (float bx = o.X + 18f; bx < o.X + o.W - 14f; bx += 26f)
+                    Raylib.DrawLineEx(new Vector2(bx, y + 6f), new Vector2(bx, y + r.Height - 6f), 2f, Palette.WithAlpha(Palette.CabinetVoid, 120));
             }
         }
 
-        // Hopper bot
-        Raylib.DrawCircleV(_visualPos, 20f, Palette.WithAlpha(Palette.PhosphorMint, 55));
-        Raylib.DrawCircleV(_visualPos, 15f, Palette.PhosphorMint);
-        Raylib.DrawCircleV(_visualPos + new Vector2(-5, -6), 3.5f, Palette.WarmIvory);
-        Raylib.DrawCircleV(_visualPos + new Vector2(5, -6), 3.5f, Palette.WarmIvory);
+        // Expressive Articulated Cyber-Frog Hopper
+        SpriteRenderer2D.DrawCyberFrog(_visualPos, ctx.ElapsedSeconds, _hopCooldown > 0.02f);
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }

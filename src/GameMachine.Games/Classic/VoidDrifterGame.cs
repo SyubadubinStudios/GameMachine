@@ -207,23 +207,13 @@ public sealed class VoidDrifterGame : IArcadeGame
             Raylib.DrawCircleV(_shots[i].Pos, 4f, Palette.MarqueeAmber);
         }
 
-        if (_invuln <= 0f || ((int)(ctx.ElapsedSeconds * 16f) & 1) == 0)
-            DrawDriftShip(_p1Pos, _p1Ang, Palette.ElectricCobalt);
+        SpriteRenderer2D.DrawStarfighter(_p1Pos, _p1Ang, Palette.ElectricCobalt, Palette.MarqueeAmber, 0.92f, ctx.ElapsedSeconds);
+        if (_invuln > 0f)
+            Raylib.DrawCircleLines((int)_p1Pos.X, (int)_p1Pos.Y, 26f, Palette.WithAlpha(Palette.PhosphorMint, 175));
         if (ctx.TwoPlayerMode)
-            DrawDriftShip(_p2Pos, _p2Ang, Palette.PhosphorMint);
+            SpriteRenderer2D.DrawStarfighter(_p2Pos, _p2Ang, Palette.PhosphorMint, Palette.MarqueeAmber, 0.92f, ctx.ElapsedSeconds);
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
-    }
-
-    private static void DrawDriftShip(Vector2 pos, float ang, Color col)
-    {
-        Vector2 f = new(MathF.Cos(ang), MathF.Sin(ang));
-        Vector2 r = new(-f.Y, f.X);
-        Vector2 nose = pos + f * 20f;
-        Vector2 left = pos - f * 14f - r * 14f;
-        Vector2 right = pos - f * 14f + r * 14f;
-        Raylib.DrawTriangle(nose, left, right, col);
-        Raylib.DrawTriangleLines(nose, left, right, Palette.WarmIvory);
     }
 
     public string GetObjectiveText(GameContext ctx) =>

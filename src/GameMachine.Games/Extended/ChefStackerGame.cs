@@ -190,25 +190,51 @@ public sealed class ChefStackerGame : IArcadeGame
                 Raylib.DrawLineEx(new Vector2(lx - 12, ry), new Vector2(lx + 12, ry), 2f, Palette.WarmIvory);
         }
 
-        // Burger slices
+        // Gourmet Burger slices (bun, patty, crisp lettuce)
         for (int i = 0; i < _slices.Length; i++)
         {
             ref readonly Slice s = ref _slices[i];
-            Raylib.DrawRectangleRounded(new Rectangle(StackX[s.Stack] - 46, s.Y - 12, 92, 14), 0.4f, 6, s.Col);
+            Rectangle sr = new(StackX[s.Stack] - 46, s.Y - 12, 92, 14);
+            Raylib.DrawRectangleRounded(sr, 0.45f, 6, s.Col);
+            Raylib.DrawRectangleRoundedLinesEx(sr, 0.45f, 6, 1.4f, Palette.CabinetVoid);
+            if (s.Tier == 0) // Sesame seeds on top bun
+            {
+                for (int k = -26; k <= 26; k += 18)
+                    Raylib.DrawCircle((int)(StackX[s.Stack] + k), (int)(s.Y - 7), 2f, Palette.WarmIvory);
+            }
         }
 
-        // Chasing Food Bots
+        // Chasing Food Bots (HD Chili-Cyborg Sprite + Stun Stars!)
         for (int i = 0; i < _bots.Length; i++)
         {
             if (!_bots[i].Active) continue;
-            Color c = _bots[i].Stun > 0f ? Palette.MutedSlate : _theme.FoeCol;
-            Raylib.DrawCircleV(_bots[i].Pos, 15f, c);
-            Raylib.DrawCircleLines((int)_bots[i].Pos.X, (int)_bots[i].Pos.Y, 15f, Palette.WarmIvory);
+            float face = _pos.X >= _bots[i].Pos.X ? 1f : -1f;
+            SpriteRenderer2D.DrawCharacter(
+                ctx.Assets,
+                "spr_food_bot",
+                _bots[i].Pos + new Vector2(0, 18f),
+                heightPx: 64f,
+                facing: face,
+                accentColor: _theme.FoeCol,
+                time: ctx.ElapsedSeconds + i * 0.5f,
+                isMoving: _bots[i].Stun <= 0f,
+                stunned: _bots[i].Stun > 0f,
+                tintStrength: 0.10f);
         }
 
-        // Chef Hero
-        Raylib.DrawRectangleRounded(new Rectangle(_pos.X - 13, _pos.Y - 18, 26, 34), 0.3f, 6, _theme.HeroCol);
-        Raylib.DrawCircleV(_pos + new Vector2(0, -24), 12f, Palette.WarmIvory);
+        // Master Chef Hero Sprite!
+        float chefFace = ctx.Input.P1.Move.X < -0.1f ? -1f : 1f;
+        SpriteRenderer2D.DrawCharacter(
+            ctx.Assets,
+            "spr_chef_hero",
+            _pos + new Vector2(0, 18f),
+            heightPx: 74f,
+            facing: chefFace,
+            accentColor: _theme.HeroCol,
+            time: ctx.ElapsedSeconds,
+            isMoving: ctx.Input.P1.Move.LengthSquared() > 0.05f,
+            tintStrength: 0.08f,
+            showGroundRing: true);
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }

@@ -183,23 +183,25 @@ public sealed class MyriadCrawlerGame : IArcadeGame
                 int hp = _shrooms[x, y];
                 if (hp <= 0) continue;
                 Vector2 c = new(Ox + x * Cell + Cell * 0.5f, Oy + y * Cell + Cell * 0.5f);
-                float r = 7f + hp * 3f;
-                Raylib.DrawCircleV(c, r, Palette.WithAlpha(Palette.PhosphorMint, (byte)(120 + hp * 40)));
-                Raylib.DrawCircleV(c + new Vector2(0, 6), 5f, Palette.AnodizedSteel);
+                SpriteRenderer2D.DrawNeonMushroom(c, hp);
             }
         }
 
         for (int i = 0; i < _segs.Length; i++)
         {
             if (!_segs[i].Active) continue;
-            Raylib.DrawCircleV(_segs[i].Pos, 14f, i == 0 ? Palette.MarqueeAmber : Palette.CandyRed);
-            Raylib.DrawCircleLines((int)_segs[i].Pos.X, (int)_segs[i].Pos.Y, 14f, Palette.WarmIvory);
+            bool isHead = i == 0 || !_segs[i - 1].Active;
+            SpriteRenderer2D.DrawCentipedeSegment(_segs[i].Pos, _segs[i].DirX, isHead, ctx.ElapsedSeconds, i);
         }
 
         for (int i = 0; i < _bolts.Length; i++)
-            if (_bolts[i].Active) Raylib.DrawRectangle((int)_bolts[i].Pos.X - 2, (int)_bolts[i].Pos.Y - 10, 4, 16, Palette.MarqueeAmber);
+            if (_bolts[i].Active)
+            {
+                Raylib.DrawRectangle((int)_bolts[i].Pos.X - 3, (int)_bolts[i].Pos.Y - 10, 6, 18, Palette.WithAlpha(Palette.MarqueeAmber, 120));
+                Raylib.DrawRectangle((int)_bolts[i].Pos.X - 1, (int)_bolts[i].Pos.Y - 10, 2, 16, Palette.WarmIvory);
+            }
 
-        Raylib.DrawTriangle(_player + new Vector2(0, -16), _player + new Vector2(-14, 12), _player + new Vector2(14, 12), Palette.ElectricCobalt);
+        SpriteRenderer2D.DrawStarfighter(_player, -MathF.PI * 0.5f, Palette.ElectricCobalt, Palette.PhosphorMint, 0.85f, ctx.ElapsedSeconds);
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }
 

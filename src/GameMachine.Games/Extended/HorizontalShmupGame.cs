@@ -210,22 +210,43 @@ public sealed class HorizontalShmupGame : IArcadeGame
             var d = _drones[i];
             if (d.IsBoss)
             {
-                Raylib.DrawPoly(d.Pos, 6, 58f, ctx.ElapsedSeconds * 35f, _theme.BossCol);
-                Raylib.DrawCircleV(d.Pos, 22f, Palette.CandyRed);
+                SpriteRenderer2D.DrawCenteredSprite(
+                    ctx.Assets,
+                    "spr_dreadnought_boss",
+                    d.Pos,
+                    sizePx: 196f,
+                    facing: -1f,
+                    accentColor: _theme.BossCol,
+                    time: ctx.ElapsedSeconds,
+                    hoverBob: true,
+                    tintStrength: 0.20f,
+                    spriteFacesLeft: true,
+                    drawShadow: false);
             }
             else
             {
-                Raylib.DrawTriangle(d.Pos + new Vector2(-20, 0), d.Pos + new Vector2(18, -14), d.Pos + new Vector2(18, 14), _theme.EnemyCol);
+                SpriteRenderer2D.DrawAlienInvader(d.Pos, 1, _theme.EnemyCol, ctx.ElapsedSeconds + i * 0.4f, 0.95f);
             }
         }
 
         for (int i = 0; i < _bolts.Length; i++)
-            if (_bolts[i].Active) Raylib.DrawCircleV(_bolts[i].Pos, _bolts[i].Enemy ? 5f : 4f, _bolts[i].Enemy ? Palette.CandyRed : Palette.PhosphorMint);
+            if (_bolts[i].Active)
+            {
+                Color c = _bolts[i].Enemy ? Palette.CandyRed : Palette.PhosphorMint;
+                Raylib.DrawCircleV(_bolts[i].Pos, _bolts[i].Enemy ? 6.5f : 5f, Palette.WithAlpha(c, 120));
+                Raylib.DrawCircleV(_bolts[i].Pos, 3f, Palette.WarmIvory);
+            }
 
-        // Starfighter + 2 Option Pods
-        Raylib.DrawTriangle(_ship + new Vector2(24, 0), _ship + new Vector2(-18, -16), _ship + new Vector2(-18, 16), _theme.ShipCol);
-        Raylib.DrawCircleV(_ship + new Vector2(-28, -36), 8f, Palette.MarqueeAmber);
-        Raylib.DrawCircleV(_ship + new Vector2(-28, 36), 8f, Palette.MarqueeAmber);
+        // Detailed Horizontal Starfighter + 2 Orbiting Option Pods
+        SpriteRenderer2D.DrawStarfighter(_ship, 0f, _theme.ShipCol, Palette.MarqueeAmber, 1.05f, ctx.ElapsedSeconds);
+        Vector2 podTop = _ship + new Vector2(-28, -36);
+        Vector2 podBot = _ship + new Vector2(-28, 36);
+        Raylib.DrawCircleV(podTop, 10f, Palette.WithAlpha(Palette.MarqueeAmber, 75));
+        Raylib.DrawPoly(podTop, 6, 8f, ctx.ElapsedSeconds * 160f, Palette.MarqueeAmber);
+        Raylib.DrawCircleV(podTop, 3.5f, Palette.WarmIvory);
+        Raylib.DrawCircleV(podBot, 10f, Palette.WithAlpha(Palette.MarqueeAmber, 75));
+        Raylib.DrawPoly(podBot, 6, 8f, -ctx.ElapsedSeconds * 160f, Palette.MarqueeAmber);
+        Raylib.DrawCircleV(podBot, 3.5f, Palette.WarmIvory);
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
     }

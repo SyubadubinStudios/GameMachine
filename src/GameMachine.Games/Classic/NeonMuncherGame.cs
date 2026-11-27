@@ -339,28 +339,21 @@ public sealed class NeonMuncherGame : IArcadeGame
             }
         }
 
-        // Player
-        if (_invulnTimer <= 0f || ((int)(ctx.ElapsedSeconds * 16f) & 1) == 0)
+        // Player (Metallic Neon Muncher + Invuln Shield Ring)
         {
-            float baseAng = MathF.Atan2(_playerDir.Y, _playerDir.X) * (180f / MathF.PI);
-            float mouth = 12f + 24f * (0.5f + 0.5f * MathF.Sin(_mouthAnim));
-            Raylib.DrawCircleV(_playerPos, 18f, Palette.WithAlpha(Palette.MarqueeAmber, 55));
-            Raylib.DrawCircleSector(_playerPos, 15.5f, baseAng + mouth, baseAng + 360f - mouth, 20, Palette.MarqueeAmber);
+            float mouth = 12f + 26f * (0.5f + 0.5f * MathF.Sin(_mouthAnim));
+            SpriteRenderer2D.DrawNeonMuncher(_playerPos, _playerDir, mouth, 16f, ctx.ElapsedSeconds);
+            if (_invulnTimer > 0f)
+                Raylib.DrawCircleLines((int)_playerPos.X, (int)_playerPos.Y, 22f, Palette.WithAlpha(Palette.PhosphorMint, 175));
         }
 
-        // Ghosts
+        // Ghosts (Animated Scalloped Cyber-Ghosts)
         for (int i = 0; i < _ghosts.Length; i++)
         {
             ref readonly Ghost g = ref _ghosts[i];
-            Color body = g.Fsm.Current == GhostMode.Frightened
-                ? (_powerTimer < 2f && ((int)(ctx.ElapsedSeconds * 10f) & 1) == 0 ? Palette.WarmIvory : Palette.ElectricCobalt)
-                : g.Color;
-            Raylib.DrawCircleV(g.Pos - new Vector2(0, 3), 14f, body);
-            Raylib.DrawRectangle((int)(g.Pos.X - 14), (int)(g.Pos.Y - 3), 28, 15, body);
-            Raylib.DrawCircleV(g.Pos + new Vector2(-5, -5), 3.5f, Palette.WarmIvory);
-            Raylib.DrawCircleV(g.Pos + new Vector2(5, -5), 3.5f, Palette.WarmIvory);
-            Raylib.DrawCircleV(g.Pos + new Vector2(-5, -5) + g.Dir * 1.5f, 1.8f, Palette.CabinetVoid);
-            Raylib.DrawCircleV(g.Pos + new Vector2(5, -5) + g.Dir * 1.5f, 1.8f, Palette.CabinetVoid);
+            bool fright = g.Fsm.Current == GhostMode.Frightened;
+            bool flash = fright && _powerTimer < 2f && ((int)(ctx.ElapsedSeconds * 10f) & 1) == 0;
+            SpriteRenderer2D.DrawCyberGhost(g.Pos, g.Dir, g.Color, fright, flash, ctx.ElapsedSeconds + i * 0.35f);
         }
 
         ctx.Particles.Draw(ctx.Assets.MonoFont);
