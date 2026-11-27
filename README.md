@@ -127,6 +127,7 @@ docker compose up --build
 | **Main README & Downloads** | [README.md](README.md) | [README.id.md](README.id.md) |
 | **Architecture, Rollback Netplay & Modding SDK** | [docs/en/architecture.md](docs/en/architecture.md) | [docs/id/arsitektur.md](docs/id/arsitektur.md) |
 | **105 Games, Netplay, Tournaments & Controls Guide** | [docs/en/games-and-controls.md](docs/en/games-and-controls.md) | [docs/id/panduan-game-dan-kontrol.md](docs/id/panduan-game-dan-kontrol.md) |
+| **Social Media Marketing & Press Kit** | [docs/marketing/README.md](docs/marketing/README.md) · [EN Copy](docs/marketing/social-media-copy-en.md) | [docs/marketing/README.md](docs/marketing/README.md) · [Konten ID](docs/marketing/social-media-copy-id.md) |
 | **Roadmap & Complete Progress** | [PLAN.md](PLAN.md) · [Progress.md](Progress.md) | [PLAN.md](PLAN.md) · [Progress.md](Progress.md) |
 
 ---
