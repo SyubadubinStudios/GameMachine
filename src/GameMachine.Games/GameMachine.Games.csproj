@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>GameMachine.Games</RootNamespace>
+    <AssemblyName>GameMachine.Games</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GameMachine.Engine\GameMachine.Engine.csproj" />
+    <ProjectReference Include="..\GameMachine.Runtime\GameMachine.Runtime.csproj" />
+  </ItemGroup>
+</Project>

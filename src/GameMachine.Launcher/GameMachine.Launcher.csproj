@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>GameMachine.Launcher</RootNamespace>
+    <AssemblyName>GameMachine</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GameMachine.Engine\GameMachine.Engine.csproj" />
+    <ProjectReference Include="..\GameMachine.Runtime\GameMachine.Runtime.csproj" />
+    <ProjectReference Include="..\GameMachine.Games\GameMachine.Games.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\Assets\**\*.*" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\Mods\**\*.*" Link="Mods\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

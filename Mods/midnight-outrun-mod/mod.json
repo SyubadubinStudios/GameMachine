@@ -1,0 +1,15 @@
+{
+  "id": "mod-midnight-outrun",
+  "title": "Midnight Autobahn 3D",
+  "author": "Syubadubin Mod Workshop",
+  "version": "1.0.0",
+  "subtitleEn": "Official Mod · 3D Turbo Highway",
+  "subtitleId": "Mod Resmi · Jalan Tol Turbo 3D",
+  "descriptionEn": "Community 3D racing mod cartridge featuring Blender GT Racer turbo night sprints under neon gantries.",
+  "descriptionId": "Kartrid mod balapan 3D komunitas dengan mobil GT Blender di jalan tol malam neon.",
+  "baseTemplate": "racer3d",
+  "accentHex": "#FFB52E",
+  "bossName": "AUTOBAHN GHOST",
+  "supportsTwoPlayer": false,
+  "speedMultiplier": 1.2
+}

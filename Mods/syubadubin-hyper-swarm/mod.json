@@ -1,0 +1,15 @@
+{
+  "id": "mod-hyper-swarm",
+  "title": "Syubadubin Hyper Swarm",
+  "author": "Ariana Mischa Fadhila",
+  "version": "1.0.0",
+  "subtitleEn": "Official Mod · 360° Neon Blitz",
+  "subtitleId": "Mod Resmi · Arena Neon 360°",
+  "descriptionEn": "Official community modding showcase cartridge: high-speed twin-stick arena survival with boosted plasma waves.",
+  "descriptionId": "Kartrid contoh resmi Modding SDK: arena tembak 360 derajat berkecepatan tinggi dengan gelombang plasma.",
+  "baseTemplate": "twinstick",
+  "accentHex": "#2CEAA3",
+  "bossName": "MOD CORE ARCHON",
+  "supportsTwoPlayer": true,
+  "speedMultiplier": 1.25
+}

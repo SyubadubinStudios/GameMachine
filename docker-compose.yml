@@ -1,0 +1,28 @@
+services:
+  gamemachine-services:
+    build:
+      context: .
+      dockerfile: src/GameMachine.Services/Dockerfile
+    ports:
+      - "5180:5180"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__Postgres=Host=postgres;Database=gamemachine;Username=arcade;Password=syubadubin
+      - ConnectionStrings__Redis=redis:6379
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_DB=gamemachine
+      - POSTGRES_USER=arcade
+      - POSTGRES_PASSWORD=syubadubin
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
