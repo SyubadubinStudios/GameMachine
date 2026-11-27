@@ -4,7 +4,7 @@
 # Created by Ariana Mischa Fadhila — Syubadubin Studios
 
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "2.0.0",
     [string]$Configuration = "Release",
     [string]$OutDir = "release-artifacts"
 )
@@ -49,12 +49,14 @@ New-Item -ItemType Directory -Force -Path $startMenu | Out-Null
 $sc1 = $wsh.CreateShortcut((Join-Path $startMenu "Game Machine.lnk"))
 $sc1.TargetPath = Join-Path $InstallDir "GameMachine.exe"
 $sc1.WorkingDirectory = $InstallDir
+$sc1.IconLocation = (Join-Path $InstallDir "GameMachine.exe") + ",0"
 $sc1.Description = "Game Machine - Ultimate Arcade Reborn Collection (Syubadubin Studios)"
 $sc1.Save()
 
 $sc2 = $wsh.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Game Machine.lnk"))
 $sc2.TargetPath = Join-Path $InstallDir "GameMachine.exe"
 $sc2.WorkingDirectory = $InstallDir
+$sc2.IconLocation = (Join-Path $InstallDir "GameMachine.exe") + ",0"
 $sc2.Description = "Game Machine - Ultimate Arcade Reborn Collection"
 $sc2.Save()
 
@@ -110,6 +112,7 @@ Name=Game Machine
 Comment=Ultimate Arcade Reborn Collection — Syubadubin Studios
 Exec=${APP_DIR}/GameMachine
 Path=${APP_DIR}
+Icon=${APP_DIR}/Assets/Sprites/Art/app_icon.png
 Terminal=false
 Type=Application
 Categories=Game;ArcadeGame;
@@ -137,8 +140,11 @@ foreach ($macRid in @("osx-arm64", "osx-x64")) {
     $rawDir = Publish-Launcher $macRid
     $bundleRoot = Join-Path $stageRoot "$macRid-bundle"
     $appMacOs = Join-Path $bundleRoot "Game Machine.app\Contents\MacOS"
-    New-Item -ItemType Directory -Force -Path $appMacOs | Out-Null
+    $appRes = Join-Path $bundleRoot "Game Machine.app\Contents\Resources"
+    New-Item -ItemType Directory -Force -Path $appMacOs, $appRes | Out-Null
     Copy-Item "$rawDir\*" $appMacOs -Recurse -Force
+    $iconPng = Join-Path $root "Assets\Sprites\Art\app_icon.png"
+    if (Test-Path $iconPng) { Copy-Item $iconPng (Join-Path $appRes "app_icon.png") -Force }
 
     $plist = @"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -151,6 +157,7 @@ foreach ($macRid in @("osx-arm64", "osx-x64")) {
     <key>CFBundleVersion</key><string>$Version</string>
     <key>CFBundleShortVersionString</key><string>$Version</string>
     <key>CFBundleExecutable</key><string>GameMachine</string>
+    <key>CFBundleIconFile</key><string>app_icon.png</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>

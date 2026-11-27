@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
@@ -80,6 +82,51 @@ public sealed class ServicesIntegrationTests
             Assert.Equal(HttpStatusCode.OK, tResp.StatusCode);
             var metResp = await client.GetAsync("/api/metrics");
             Assert.Equal(HttpStatusCode.OK, metResp.StatusCode);
+
+            // 6. Real-Time SignalR ArcadeHub GGPO Rollback Frame Relay + SyncPing RTT Verification
+            var hubUri = new Uri(factory.Server.BaseAddress, "/hubs/arcade");
+            await using var peer1 = new HubConnectionBuilder()
+                .WithUrl(hubUri, opts =>
+                {
+                    opts.HttpMessageHandlerFactory = _ => factory.Server.CreateHandler();
+                    opts.Transports = HttpTransportType.LongPolling;
+                })
+                .Build();
+            await using var peer2 = new HubConnectionBuilder()
+                .WithUrl(hubUri, opts =>
+                {
+                    opts.HttpMessageHandlerFactory = _ => factory.Server.CreateHandler();
+                    opts.Transports = HttpTransportType.LongPolling;
+                })
+                .Build();
+
+            var receivedFrameTcs = new TaskCompletionSource<(uint Frame, sbyte Mx, sbyte My, ushort Mask, uint Checksum)>();
+            var receivedPongTcs = new TaskCompletionSource<(string Room, long Ts)>();
+
+            peer2.On<uint, sbyte, sbyte, ushort, uint>("RemoteInputFrame", (f, mx, my, mask, chk) =>
+                receivedFrameTcs.TrySetResult((f, mx, my, mask, chk)));
+            peer1.On<string, long>("SyncPong", (room, ts) =>
+                receivedPongTcs.TrySetResult((room, ts)));
+
+            await peer1.StartAsync();
+            await peer2.StartAsync();
+
+            await peer1.InvokeAsync("JoinLobby", roomCode, "ARIANA");
+            await peer2.InvokeAsync("JoinLobby", roomCode, "MISCHA");
+
+            await peer1.InvokeAsync("SendInputFrame", roomCode, 42u, (sbyte)100, (sbyte)-50, (ushort)0x0015, 0xCAFEu);
+            var relayed = await receivedFrameTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(42u, relayed.Frame);
+            Assert.Equal((sbyte)100, relayed.Mx);
+            Assert.Equal((sbyte)-50, relayed.My);
+            Assert.Equal((ushort)0x0015, relayed.Mask);
+            Assert.Equal(0xCAFEu, relayed.Checksum);
+
+            long sentMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            await peer1.InvokeAsync("RequestSyncPing", roomCode, sentMs);
+            var pong = await receivedPongTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(roomCode, pong.Room);
+            Assert.Equal(sentMs, pong.Ts);
         }
         finally
         {

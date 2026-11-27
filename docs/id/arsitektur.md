@@ -1,6 +1,6 @@
 # Panduan Arsitektur Teknis, Layanan Online & Modding SDK
 
-> **Game Machine — Edisi Lengkap v4.0 (100 Game + Mods + 3D Blender + Layanan Online)**  
+> **Game Machine — Rilis v2.0.0 (100 Game + 5 Mod + Netplay Rollback GGPO + 12 Model 3D Blender)**  
 > **Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios**  
 > 🌐 [English](../en/architecture.md) | **Bahasa Indonesia**
 
@@ -40,8 +40,9 @@
 - **Simulasi Fixed-Timestep 120 Hz** (`1/120 detik`) memastikan fisika dan respons kontrol konsisten pada layar 60/120/144 Hz.
 - **Zero-Allocation Hot-Loop Pooling**: `ParticleSystem` (`Particle[2048]`, `Shockwave[64]`, `LightningBolt[32]`, `FloatingPopup[64]`) dan seluruh 24 engine game menggunakan array `struct[]` pra-alokasi dan `stackalloc`.
 - **5 Paket Shader Komunitas (`Assets/Shaders/postprocess.fs`)**: `Candy HDR Bloom`, `Arcade CRT Phosphor`, `Neon Synthwave`, `Emerald Matrix`, dan `Pocket Amber CRT`.
-- **8 Model 3D Blender MCP (`.glb`)** dengan shader pencahayaan 3 arah (`lit3d.vs` / `lit3d.fs`): `arcade_cabinet`, `supercar_retro`, `gt_racer`, `fighter_cyber`, `mech_drone`, `rally_4x4`, `starfighter_3d`, dan `trophy_cup`.
-- **9 Artwork 2D Rodin MCP (GPT Image Flare)**: `hub_hero`, 6 banner kategori, `cat_tournaments`, dan `cat_mods`.
+- **12 Model 3D Blender MCP (`.glb`)** dengan shader pencahayaan 3 arah (`lit3d.vs` / `lit3d.fs`): `arcade_cabinet`, `supercar_retro`, `gt_racer`, `fighter_cyber`, `mech_drone`, `rally_4x4`, `starfighter_3d`, `trophy_cup`, `cyber_samurai`, `boss_dreadnought`, `mecha_rex`, dan `arcade_coin_emblem`.
+- **15 Artwork 2D Rodin MCP (GPT Image Flare) + Ikon Resmi**: `hub_hero`, 6 banner kategori, `cat_tournaments`, `cat_mods`, 5 sampul unggulan kustom (`art_neon_muncher`, `art_canyon_rally`, `art_afterburn_strike`, `art_prism_pyramid`, `art_dino_strikers`), serta `app_icon.png` / `Assets/app_icon.ico`.
+- **Netcode Rollback 120Hz ala GGPO (`GameMachine.Engine/RollbackNetcode.cs`)**: Paket input terkuantisasi 12-byte (`NetInputPacket`), ring buffer 128-frame pra-alokasi, input delay `0–4f`, prediksi & deteksi misprediksi, pemutaran ulang deterministik (`ConsumeRollback`), serta relay frame SignalR (`SendInputFrame` / `RequestSyncPing`).
 
 ---
 

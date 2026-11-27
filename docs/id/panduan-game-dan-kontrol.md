@@ -1,6 +1,6 @@
 # Panduan Lengkap 100 Game, Turnamen & Kontrol
 
-> **Game Machine — Edisi Lengkap v4.0**  
+> **Game Machine — Rilis v2.0.0 (100 Game Bawaan + 5 Mod Resmi + Netplay Rollback)**  
 > **Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios**  
 > 🌐 [English](../en/games-and-controls.md) | **Bahasa Indonesia**
 
@@ -20,7 +20,7 @@ Secara bawaan, Game Machine menggunakan **Keyboard & Mouse** dan otomatis menduk
 | **Sekunder / Berlindung & Isi Ulang** | `K` / `Klik Kanan` | `X` / `Klik Kanan` | `B` / `X` / `L2` | `Numpad .` / `/` |
 | **Dash / Turbo / Barrel Roll** | `Shift Kiri` / `L` | `Shift Kiri` / `C` | `L1` / `R1` | `Shift Kanan` |
 | **Jurus Ultimate (Meter 100%)** | `E` / `Q` / `Klik Tengah` | `E` / `Q` / `V` | `Y` | `Numpad Enter` |
-| **Pintasan Hub** | `Panah/WASD` · `PgUp/PgDn` Halaman · `TAB` Kategori · `O` Opsi · `E` Turnamen · `L` Skor · `T` Trofi · `C` Kredit · `F2` EN/ID · `F12` Screenshot | — | D-Pad · `L1/R1` Kategori · `A` Main | — |
+| **Pintasan Hub** | `Panah/WASD` · `[/]` Cari · `[N]` Netplay Rollback · `[P]` Pesta · `[F]` Fav · `[F3]` Skin · `PgUp/PgDn` · `TAB` Kategori · `O` Opsi · `E` Turnamen · `L` Skor · `T` Trofi · `C` About & Scrolling Credits · `F2` EN/ID · `F12` Screenshot | — | D-Pad · `L1/R1` Kategori · `A` Main | — |
 
 ---
 
@@ -78,10 +78,16 @@ Tekan **`E`** (atau klik **`EVT`** di bilah atas) untuk membuka arena **Musim 01
 
 ![Gameplay Afterburn Strike 3D](../screenshots/11-game-afterburn-strike-3d.png)
 
-### Mod Komunitas (Tab `MODS`)
-Contoh resmi bawaan: `Syubadubin Hyper Swarm` (Arena 360° 2P) & `Midnight Autobahn 3D` (Tol GT 3D).
+### Mod Komunitas (Tab `MODS` — 5 Mod Resmi Bawaan)
+Kelima template Modding SDK langsung tersedia: `Syubadubin Hyper Swarm` (`twinstick`), `Midnight Autobahn 3D` (`racer3d`), `Cyber Brick Fever` (`brick`), `Graviton Zenith DX` (`shmup`), dan `Neon Precinct Zero 3D` (`lightgun3d`).
 
 ![Tab Mod Komunitas](../screenshots/13-mods-workshop.png)
+
+### Netplay Rollback Online (`[N]`) & About / Scrolling Credits (`[C]`)
+Tekan **`N`** untuk mengatur buffer input delay GGPO (`0–4f`), memilih mode Live SignalR / Loopback Sim, dan bertanding di arena 2P Rollback unggulan (termasuk Cyber Samurai 3D di *Cyber Dojo 3D*). Tekan **`C`** (atau klik **`ABOUT`**) untuk membuka **About & Cinematic Scrolling Credits** dengan kontrol `[SPASI/BAWAH]` cepat 3.2×, `[ATAS]` mundur, `[P]` jeda, dan `[R]` ulangi.
+
+![Lobi Netplay Rollback](../screenshots/16-netplay-rollback-lobby.png)
+![About & Scrolling Credits](../screenshots/18-about-scrolling-credits.png)
 
 ---
 

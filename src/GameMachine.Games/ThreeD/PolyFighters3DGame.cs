@@ -5,7 +5,7 @@ using Raylib_cs;
 
 namespace GameMachine.Games.ThreeD;
 
-public sealed record PolyFighter3DTheme(string P1Name, string P2Name, Color SkyTop, Color FloorRing, Color P1Tint, Color P2Tint);
+public sealed record PolyFighter3DTheme(string P1Name, string P2Name, Color SkyTop, Color FloorRing, Color P1Tint, Color P2Tint, string ModelKey = "fighter_cyber");
 
 /// <summary>
 /// Poly Fighters 3D (Iron Arena 3D Reborn) — Tekken-inspired TRUE 3D arena fighter
@@ -193,7 +193,7 @@ public sealed class PolyFighters3DGame : IArcadeGame
         Vector3 drawP1 = _p1Pos + dir12 * _p1Lunge + new Vector3(0, bob1, 0);
         Vector3 drawP2 = _p2Pos - dir12 * _p2Lunge + new Vector3(0, bob2, 0);
 
-        if (ctx.Assets.TryGetModel("fighter_cyber", out Model fighter))
+        if (ctx.Assets.TryGetModel(_theme.ModelKey, out Model fighter))
         {
             Raylib.DrawModelEx(fighter, drawP1, Vector3.UnitY, yaw1, Vector3.One * 1.15f, _theme.P1Tint);
             Raylib.DrawModelEx(fighter, drawP2, Vector3.UnitY, yaw2, Vector3.One * 1.15f, _theme.P2Tint);

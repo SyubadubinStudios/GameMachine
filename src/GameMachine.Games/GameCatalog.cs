@@ -49,15 +49,15 @@ public static class GameCatalog
         const string padFire = "[L-Stick] Move  [A/R2] Fire  [R1] Dash  [Y] Ultimate";
         const string pidFire = "[Stik Kiri] Gerak  [A/R2] Tembak  [R1] Dash  [Y] Ultimate";
 
-        // 1-2: Maze Chomp
+        // 1-2: Maze Chomp (bespoke Neon Muncher art!)
         list.Add(Make("neon-muncher", "Neon Muncher", "Maze Chomp Reborn", "Labirin Neon Reborn",
             "Outsmart 4 FSM cyber-ghosts across glowing corridors, phase-dash corners, and trigger Magnet Nova.",
             "Kalahkan 4 hantu siber FSM di labirin bercahaya dengan phase-dash dan Magnet Nova.",
-            GameCategory.Classic, false, false, "cat_classic", "arcade_cabinet", Palette.MarqueeAmber, kbMove, idMove, padMove, pidMove, d => new NeonMuncherGame(d)));
+            GameCategory.Classic, false, false, "art_neon_muncher", "arcade_cabinet", Palette.MarqueeAmber, kbMove, idMove, padMove, pidMove, d => new NeonMuncherGame(d)));
         list.Add(Make("cyber-labyrinth", "Cyber Labyrinth", "Turbo Maze DX", "Labirin Turbo DX",
             "High-voltage maze rush featuring faster pursuit grids and amplified ghost-combo multipliers.",
             "Aksi labirin berkecepatan tinggi dengan pengejaran hantu lebih agresif dan bonus kombo.",
-            GameCategory.Classic, false, false, "cat_classic", "arcade_cabinet", Palette.PhosphorMint, kbMove, idMove, padMove, pidMove, d => new NeonMuncherGame(d)));
+            GameCategory.Classic, false, false, "art_neon_muncher", "arcade_coin_emblem", Palette.PhosphorMint, kbMove, idMove, padMove, pidMove, d => new NeonMuncherGame(d)));
 
         // 3-4: Formation Shooters
         list.Add(Make("star-vanguard", "Star Vanguard", "Galactic Formation Reborn", "Formasi Galaksi Reborn",
@@ -139,16 +139,16 @@ public static class GameCatalog
             "Gali lapisan kerak vulkanik dan picu reruntuhan batu berantai.",
             GameCategory.Classic, false, false, "cat_classic", "arcade_cabinet", Palette.MarqueeAmber, kbFire, idFire, padFire, pidFire, d => new CoreBurrowerGame(d)));
 
-        // 17-18: NEW Isometric Pyramid Hopper (Q*Bert Reborn)
+        // 17-18: NEW Isometric Pyramid Hopper (Q*Bert Reborn — bespoke art!)
         list.Add(Make("prism-pyramid", "Prism Pyramid", "Isometric Cube Reborn", "Piramida Prisma Reborn",
             "Hop diagonally across a glowing 3D-illusion cube pyramid to illuminate every facet while dodging orbs.",
             "Lompat diagonal di piramida kubus isometrik untuk menyalakan semua ubin sambil menghindari bola bahaya.",
-            GameCategory.Classic, false, false, "cat_classic", "arcade_cabinet", Palette.MarqueeAmber, kbMove, idMove, padMove, pidMove,
+            GameCategory.Classic, false, false, "art_prism_pyramid", "arcade_coin_emblem", Palette.MarqueeAmber, kbMove, idMove, padMove, pidMove,
             d => new PyramidHopperGame(d, new PyramidTheme(Palette.AnodizedSteel, Palette.MarqueeAmber, new Color(28, 36, 62, 255), new Color(18, 22, 40, 255), Palette.SunsetCoral, Palette.CandyRed, 1.0f))));
         list.Add(Make("cyber-ziggurat", "Cyber Ziggurat", "Neon Step Matrix", "Ziggurat Siber DX",
             "High-speed emerald ziggurat tile-flipper with warp dashes and Prism Flash Ultimate.",
             "Permainan nyala ubin ziggurat zamrud cepat dengan lompatan warp dan Prism Flash.",
-            GameCategory.Classic, false, false, "cat_classic", "arcade_cabinet", Palette.PhosphorMint, kbMove, idMove, padMove, pidMove,
+            GameCategory.Classic, false, false, "art_prism_pyramid", "arcade_coin_emblem", Palette.PhosphorMint, kbMove, idMove, padMove, pidMove,
             d => new PyramidHopperGame(d, new PyramidTheme(Palette.CabinetIndigo, Palette.PhosphorMint, new Color(24, 48, 56, 255), new Color(14, 28, 36, 255), Palette.ElectricCobalt, Palette.RoyalViolet, 1.25f))));
 
         // 19-20: NEW Culinary Stacker (BurgerTime Reborn)
@@ -254,10 +254,12 @@ public static class GameCatalog
         foreach (var t in defs)
         {
             var theme = new BeatEmUpTheme(t.Boss, t.Sky1, t.Sky2, t.Flr, t.H1, t.H2, t.En, t.Hv, t.Bs, t.Rain, t.Sword);
+            string artKey = t.Id == "dino-strikers" ? "art_dino_strikers" : "cat_brawler";
+            string mdlKey = t.Id == "dino-strikers" ? "mecha_rex" : (t.Sword ? "cyber_samurai" : "arcade_cabinet");
             list.Add(Make(t.Id, t.Title, t.SubEn, t.SubId,
                 $"2.5D arcade beat'em up featuring 4-hit combos, dash tackles, 2P Co-op, and final boss {t.Boss}.",
                 $"Game baku hantam 2.5D dengan kombo 4 pukulan, dash tackle, Ko-op 2P, dan bos akhir {t.Boss}.",
-                GameCategory.BeatEmUp, false, true, "cat_brawler", "arcade_cabinet", t.H1, kb, id, pad, pid,
+                GameCategory.BeatEmUp, false, true, artKey, mdlKey, t.H1, kb, id, pad, pid,
                 d => new BeatEmUpGame(d, theme)));
         }
     }
@@ -290,34 +292,34 @@ public static class GameCatalog
         {
             var th = new ArenaFighterTheme(f.P1, f.P2, f.Sky1, f.Sky2, f.Flr, f.C1, f.C2, f.Wep);
             list.Add(Make(f.Id, f.Title, f.SubEn, f.SubId,
-                $"1v1 arcade fighter featuring {f.P1} vs {f.P2}, hitstop combos, guard blocking, EX Super, and 2P PvP.",
-                $"Pertarungan 1v1 {f.P1} vs {f.P2} dengan kombo hitstop, blokir, EX Super, dan PvP lokal 2P.",
-                GameCategory.Fighting, false, true, "cat_fighting", "fighter_cyber", f.C1, kb2D, id2D, pad2D, pid2D,
+                $"1v1 arcade fighter featuring {f.P1} vs {f.P2}, hitstop combos, guard blocking, EX Super, and 2P/Netplay PvP.",
+                $"Pertarungan 1v1 {f.P1} vs {f.P2} dengan kombo hitstop, blokir, EX Super, dan PvP 2P/Netplay.",
+                GameCategory.Fighting, false, true, "cat_fighting", f.Wep ? "cyber_samurai" : "fighter_cyber", f.C1, kb2D, id2D, pad2D, pid2D,
                 d => new ArenaFighterGame(d, th)));
         }
 
-        // 5 TRUE 3D BLENDER FIGHTING ARENAS!
+        // 5 TRUE 3D BLENDER FIGHTING ARENAS (fighter_cyber.glb & cyber_samurai.glb!)
         const string kb3D = "[WASD] 3D Ring Move  [SPACE/LMB] Punch  [RMB/K] Heavy Kick  [SHIFT] Dash  [E/Q] EX Nova";
         const string id3D = "[WASD] Gerak Arena 3D  [SPASI/Klik] Pukulan  [Klik Kanan/K] Tendang  [SHIFT] Dash  [E/Q] EX Nova";
         const string pad3D = "[L-Stick] 3D Move  [A] Punch  [X/B] Heavy Kick  [R1] Dash  [Y] EX Nova";
         const string pid3D = "[Stik Kiri] Gerak 3D  [A] Pukul  [X/B] Tendang  [R1] Dash  [Y] EX Nova";
 
-        (string Id, string Title, string SubEn, string SubId, string P1, string P2, Color Sky, Color Ring, Color T1, Color T2)[] f3d =
+        (string Id, string Title, string SubEn, string SubId, string P1, string P2, Color Sky, Color Ring, Color T1, Color T2, string Mdl)[] f3d =
         {
-            ("poly-fighters-3d", "Poly Fighters 3D", "Iron Arena 3D Reborn", "Arena Besi 3D Reborn", "P1 · IRON STRIKER", "P2 · CRIMSON VORTEX", new(18,24,48,255), Palette.MarqueeAmber, Palette.WarmIvory, new(255,165,175,255)),
-            ("iron-fist-ring-3d", "Iron Fist Ring 3D", "Tournament Octagon 3D", "Oktagon Tinju Besi 3D", "P1 · KAZU · 3D", "P2 · JIN · APEX", new(32,18,38,255), Palette.CandyRed, new(185,220,255,255), new(255,205,150,255)),
-            ("cyber-dojo-3d", "Cyber Dojo 3D", "Neon Mat 3D Clash", "Dojo Siber 3D", "P1 · CYBER MONK", "P2 · ZERO RONIN", new(14,32,42,255), Palette.PhosphorMint, new(190,255,225,255), new(235,175,255,255)),
-            ("hyper-tournament-3d", "Hyper Tournament 3D", "Grand Final 3D Ring", "Final Akbar 3D", "P1 · ARIANA MK-1", "P2 · TITAN PRIME", new(24,20,54,255), Palette.ElectricCobalt, Palette.WarmIvory, new(255,180,120,255)),
-            ("apex-champion-3d", "Apex Champion 3D", "Golden Cage 3D", "Juara Puncak 3D", "P1 · GOLDEN FIST", "P2 · SHADOW MECH", new(38,26,20,255), Palette.MarqueeAmber, new(255,235,175,255), new(185,195,225,255))
+            ("poly-fighters-3d", "Poly Fighters 3D", "Iron Arena 3D Reborn", "Arena Besi 3D Reborn", "P1 · IRON STRIKER", "P2 · CRIMSON VORTEX", new(18,24,48,255), Palette.MarqueeAmber, Palette.WarmIvory, new(255,165,175,255), "fighter_cyber"),
+            ("iron-fist-ring-3d", "Iron Fist Ring 3D", "Tournament Octagon 3D", "Oktagon Tinju Besi 3D", "P1 · KAZU · 3D", "P2 · JIN · APEX", new(32,18,38,255), Palette.CandyRed, new(185,220,255,255), new(255,205,150,255), "fighter_cyber"),
+            ("cyber-dojo-3d", "Cyber Dojo 3D", "Neon Katana 3D Clash", "Dojo Katana 3D", "P1 · CYBER RONIN", "P2 · ZERO SHOGUN", new(14,32,42,255), Palette.PhosphorMint, Color.White, new(220,195,255,255), "cyber_samurai"),
+            ("hyper-tournament-3d", "Hyper Tournament 3D", "Grand Final 3D Ring", "Final Akbar 3D", "P1 · ARIANA MK-1", "P2 · TITAN PRIME", new(24,20,54,255), Palette.ElectricCobalt, Palette.WarmIvory, new(255,180,120,255), "fighter_cyber"),
+            ("apex-champion-3d", "Apex Champion 3D", "Golden Shogun Cage 3D", "Juara Shogun 3D", "P1 · GOLDEN BLADE", "P2 · SHADOW RONIN", new(38,26,20,255), Palette.MarqueeAmber, new(255,235,175,255), new(185,195,225,255), "cyber_samurai")
         };
 
         foreach (var f in f3d)
         {
-            var th = new PolyFighter3DTheme(f.P1, f.P2, f.Sky, f.Ring, f.T1, f.T2);
+            var th = new PolyFighter3DTheme(f.P1, f.P2, f.Sky, f.Ring, f.T1, f.T2, f.Mdl);
             list.Add(Make(f.Id, f.Title, f.SubEn, f.SubId,
-                $"TRUE 3D dojo fighter using Blender 3D models ({f.P1} vs {f.P2}), sidestep movement, and 2P Local PvP.",
-                $"Pertarungan 3D sejati dengan model 3D Blender ({f.P1} vs {f.P2}), gerak melingkar, dan PvP 2P.",
-                GameCategory.Fighting, true, true, "cat_fighting", "fighter_cyber", f.Ring, kb3D, id3D, pad3D, pid3D,
+                $"TRUE 3D dojo fighter using Blender {f.Mdl}.glb ({f.P1} vs {f.P2}), sidestep movement, and 2P/Netplay PvP.",
+                $"Pertarungan 3D sejati dengan model Blender {f.Mdl}.glb ({f.P1} vs {f.P2}), gerak melingkar, dan PvP 2P/Netplay.",
+                GameCategory.Fighting, true, true, "cat_fighting", f.Mdl, f.Ring, kb3D, id3D, pad3D, pid3D,
                 d => new PolyFighters3DGame(d, th)));
         }
     }
@@ -346,9 +348,9 @@ public static class GameCatalog
         {
             var th = new RunAndGunTheme(g.Boss, g.S1, g.S2, g.G, g.H, g.E, g.B, g.Sp);
             list.Add(Make(g.Id, g.Title, g.SubEn, g.SubId,
-                $"8-way side-scrolling action shooter with grenades, Spread upgrades, 2P Co-op, and boss {g.Boss}.",
-                $"Aksi tembak 8 arah dengan granat, upgrade Spread, Ko-op 2P, dan bos {g.Boss}.",
-                GameCategory.RunAndGun, false, true, "cat_rungun", "mech_drone", g.H, kb, id, pad, pid,
+                $"8-way side-scrolling action shooter with grenades, Spread upgrades, 2P/Netplay Co-op, and boss {g.Boss}.",
+                $"Aksi tembak 8 arah dengan granat, upgrade Spread, Ko-op 2P/Netplay, dan bos {g.Boss}.",
+                GameCategory.RunAndGun, false, true, "cat_rungun", "boss_dreadnought", g.H, kb, id, pad, pid,
                 d => new RunAndGunGame(d, th)));
         }
 
@@ -451,7 +453,7 @@ public static class GameCatalog
             list.Add(Make(r.Id, r.Title, r.SubEn, r.SubId,
                 "TRUE 3D off-road rally starring Blender rally_4x4.glb with elevation jump ramps, drift dust clouds, and 4x4 Turbo.",
                 "Reli off-road 3D sejati menggunakan mobil Blender rally_4x4.glb dengan lompatan bukit, debu drift, dan Turbo 4x4.",
-                GameCategory.Racing, true, false, "cat_racing", "rally_4x4", r.Dust, kb, id, pad, pid,
+                GameCategory.Racing, true, false, "art_canyon_rally", "rally_4x4", r.Dust, kb, id, pad, pid,
                 d => new Rally3DGame(d, th)));
         }
     }
@@ -507,7 +509,7 @@ public static class GameCatalog
             list.Add(Make(g.Id, g.Title, g.SubEn, g.SubId,
                 "TRUE 3D rail flight combat flying Blender starfighter_3d.glb through neon trenches with barrel rolls and homing salvos.",
                 "Pertempuran terbang rail 3D mengendarai pesawat Blender starfighter_3d.glb dengan barrel roll dan rudal kunci.",
-                GameCategory.LightGun, true, false, "cat_lightgun", "starfighter_3d", g.Ar, kbFly, idFly, padFly, pidFly,
+                GameCategory.LightGun, true, false, "art_afterburn_strike", "starfighter_3d", g.Ar, kbFly, idFly, padFly, pidFly,
                 d => new SkyStriker3DGame(d, th)));
         }
     }

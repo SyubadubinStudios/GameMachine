@@ -46,10 +46,16 @@ public sealed class AssetManager : IDisposable
         LoadTexture("cat_brawler",  "Sprites/Art/cat_brawler.png");
         LoadTexture("cat_fighting", "Sprites/Art/cat_fighting.png");
         LoadTexture("cat_rungun",   "Sprites/Art/cat_rungun.png");
-        LoadTexture("cat_racing",      "Sprites/Art/cat_racing.png");
-        LoadTexture("cat_lightgun",    "Sprites/Art/cat_lightgun.png");
-        LoadTexture("cat_tournaments", "Sprites/Art/cat_tournaments.png");
-        LoadTexture("cat_mods",        "Sprites/Art/cat_mods.png");
+        LoadTexture("cat_racing",           "Sprites/Art/cat_racing.png");
+        LoadTexture("cat_lightgun",         "Sprites/Art/cat_lightgun.png");
+        LoadTexture("cat_tournaments",      "Sprites/Art/cat_tournaments.png");
+        LoadTexture("cat_mods",             "Sprites/Art/cat_mods.png");
+        LoadTexture("app_icon",             "Sprites/Art/app_icon.png");
+        LoadTexture("art_neon_muncher",     "Sprites/Art/art_neon_muncher.png");
+        LoadTexture("art_canyon_rally",     "Sprites/Art/art_canyon_rally.png");
+        LoadTexture("art_afterburn_strike", "Sprites/Art/art_afterburn_strike.png");
+        LoadTexture("art_prism_pyramid",    "Sprites/Art/art_prism_pyramid.png");
+        LoadTexture("art_dino_strikers",    "Sprites/Art/art_dino_strikers.png");
 
         string litVs = Path.Combine(_assetsRoot, "Shaders", "lit3d.vs");
         string litFs = Path.Combine(_assetsRoot, "Shaders", "lit3d.fs");
@@ -59,14 +65,30 @@ public sealed class AssetManager : IDisposable
             if (Lit3DShader.Id != 0) HasLit3DShader = true;
         }
 
-        LoadModelAsset("arcade_cabinet", "Models/arcade_cabinet.glb");
-        LoadModelAsset("supercar_retro", "Models/supercar_retro.glb");
-        LoadModelAsset("gt_racer",       "Models/gt_racer.glb");
-        LoadModelAsset("fighter_cyber",  "Models/fighter_cyber.glb");
-        LoadModelAsset("mech_drone",     "Models/mech_drone.glb");
-        LoadModelAsset("rally_4x4",      "Models/rally_4x4.glb");
-        LoadModelAsset("starfighter_3d", "Models/starfighter_3d.glb");
-        LoadModelAsset("trophy_cup",     "Models/trophy_cup.glb");
+        LoadModelAsset("arcade_cabinet",     "Models/arcade_cabinet.glb");
+        LoadModelAsset("supercar_retro",     "Models/supercar_retro.glb");
+        LoadModelAsset("gt_racer",           "Models/gt_racer.glb");
+        LoadModelAsset("fighter_cyber",      "Models/fighter_cyber.glb");
+        LoadModelAsset("mech_drone",         "Models/mech_drone.glb");
+        LoadModelAsset("rally_4x4",          "Models/rally_4x4.glb");
+        LoadModelAsset("starfighter_3d",     "Models/starfighter_3d.glb");
+        LoadModelAsset("trophy_cup",         "Models/trophy_cup.glb");
+        LoadModelAsset("cyber_samurai",      "Models/cyber_samurai.glb");
+        LoadModelAsset("boss_dreadnought",   "Models/boss_dreadnought.glb");
+        LoadModelAsset("mecha_rex",          "Models/mecha_rex.glb");
+        LoadModelAsset("arcade_coin_emblem", "Models/arcade_coin_emblem.glb");
+
+        // Apply official Syubadubin Game Machine window icon across Windows / Linux / macOS
+        string iconPath = Path.Combine(_assetsRoot, "Sprites", "Art", "app_icon.png");
+        if (File.Exists(iconPath))
+        {
+            Image iconImg = Raylib.LoadImage(iconPath);
+            if (iconImg.Width > 0)
+            {
+                Raylib.SetWindowIcon(iconImg);
+                Raylib.UnloadImage(iconImg);
+            }
+        }
 
         string shaderPath = Path.Combine(_assetsRoot, "Shaders", "postprocess.fs");
         if (File.Exists(shaderPath))

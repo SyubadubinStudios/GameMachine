@@ -61,12 +61,21 @@ public static class ModLoader
             try
             {
                 var manifest = JsonSerializer.Deserialize<ModCartridgeManifest>(File.ReadAllText(file), JsonOpts);
-                if (manifest is not null && !string.IsNullOrWhiteSpace(manifest.Id) && !string.IsNullOrWhiteSpace(manifest.Title))
+                if (manifest is not null && ValidateManifest(manifest, out _))
                     list.Add(manifest);
             }
             catch { }
         }
         return list;
+    }
+
+    public static bool ValidateManifest(ModCartridgeManifest m, out string error)
+    {
+        if (string.IsNullOrWhiteSpace(m.Id) || m.Id.Length > 48) { error = "Invalid mod Id"; return false; }
+        if (string.IsNullOrWhiteSpace(m.Title) || m.Title.Length > 48) { error = "Invalid mod Title"; return false; }
+        if (m.SpeedMultiplier is < 0.5f or > 2.5f) { error = "SpeedMultiplier must be 0.5..2.5"; return false; }
+        error = string.Empty;
+        return true;
     }
 
     public static Color ParseHex(string hex, Color fallback)

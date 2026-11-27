@@ -7,56 +7,61 @@
 [![Rilis](https://img.shields.io/github/v/release/SyubadubinStudios/GameMachine?style=flat-square&color=FFB52E)](https://github.com/SyubadubinStudios/GameMachine/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![Raylib-cs](https://img.shields.io/badge/Raylib--cs-7.0.2-FF4757?style=flat-square)](https://github.com/ChrisDill/Raylib-cs)
-[![Koleksi](https://img.shields.io/badge/Koleksi-100%20Game%20%2B%20Mods-2CEAA3?style=flat-square)](#100-game-arcade-siap-main--modding-sdk)
+[![Koleksi](https://img.shields.io/badge/Koleksi-105%20Game%20Siap%20Main-2CEAA3?style=flat-square)](#100-game-arcade-siap-main--5-mod-resmi)
+[![Netplay](https://img.shields.io/badge/Netplay-GGPO%20Rollback%20120Hz-00E5FF?style=flat-square)](#pembaruan-utama-v200)
 
 ---
 
-## Unduh & Pasang Installer (Siap Main Tanpa Instalasi .NET Terpisah)
+## Unduh & Pasang Installer Mandiri (`v2.0.0` — Tanpa Instalasi .NET Terpisah)
 
-Unduh installer mandiri sesuai sistem operasi kamu dari **[GitHub Releases (v1.0.0)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v1.0.0)** — runtime `.NET 10`, font, shader, 8 model 3D Blender, 9 seni 2D, dan Mod resmi sudah terpaket lengkap!
+Unduh installer sesuai sistem operasi kamu dari **[GitHub Releases (`v2.0.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.0.0)** — runtime `.NET 10`, font, shader GLSL, **12 model 3D Blender**, **15 artwork 2D kustom**, Ikon Aplikasi resmi, serta **5 Mod komunitas resmi (total 105 game siap main)** sudah terpaket lengkap!
 
-| Platform | Target | Unduh Installer (`v1.0.0`) | Cara Pemasangan |
+| Platform | Target | Unduh Installer (`v2.0.0`) | Cara Pemasangan |
 | :--- | :---: | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v1.0.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/GameMachine-v1.0.0-win-x64-installer.zip) | Ekstrak lalu klik ganda **`Install-GameMachine.cmd`** (otomatis membuat pintasan Start Menu & Desktop), atau jalankan langsung `GameMachine.exe` |
-| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v1.0.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/GameMachine-v1.0.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v1.0.0-linux-x64-installer.tar.gz && ./install.sh` (membuat entri menu XDG & perintah `gamemachine`) |
-| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v1.0.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/GameMachine-v1.0.0-osx-arm64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
-| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v1.0.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/GameMachine-v1.0.0-osx-x64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
-| **Live Services (Windows)** | `win-x64` | [GameMachine-v1.0.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/GameMachine-v1.0.0-services-win-x64.zip) | Server online opsional EF Core + Orleans + SignalR (`GameMachine.Services.exe`) |
-| **Live Services (Linux)** | `linux-x64` | [GameMachine-v1.0.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/GameMachine-v1.0.0-services-linux-x64.tar.gz) | Server Linux opsional atau jalankan via `docker compose up --build` |
-| **Verifikasi SHA-256** | Semua | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v1.0.0/SHA256SUMS.txt) | Pemeriksaan integritas berkas rilis |
+| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.0.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-win-x64-installer.zip) | Ekstrak lalu klik ganda **`Install-GameMachine.cmd`** (membuat pintasan Start Menu & Desktop berikon resmi), atau jalankan langsung `GameMachine.exe` |
+| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.0.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.0.0-linux-x64-installer.tar.gz && ./install.sh` (membuat menu XDG berikon & perintah `gamemachine`) |
+| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.0.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-osx-arm64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
+| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.0.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-osx-x64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
+| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.0.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-services-win-x64.zip) | Server online opsional EF Core + Orleans + SignalR Rollback Relay (`GameMachine.Services.exe`) |
+| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.0.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/GameMachine-v2.0.0-services-linux-x64.tar.gz) | Server Linux opsional atau jalankan via `docker compose up --build` |
+| **Verifikasi SHA-256** | Semua | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.0.0/SHA256SUMS.txt) | Pemeriksaan integritas berkas rilis |
 
 ---
 
-## Ringkasan Fitur Utama
+## Pembaruan Utama `v2.0.0`
 
-- **100 Game Arcade Reborn Orisinal Bebas Hak Cipta** ditenagai **24 engine gameplay berbeda** (**30 Klasik**, **15 Beat'em Up**, **15 Pertarungan**, **15 Run & Gun**, **13 Balapan 3D**, **12 Tembak & Pesawat Rail 3D** — termasuk **30 Game 3D Sejati**).
-- **UI/UX Midnight Candy Cabinet**: Pencarian Instan (`[/]`), Favorit (`[F]`), **Mode Pesta Maraton (`[P]` Party Gauntlet)**, **6 Skin Kabinet & DLC (`[F3]`)**, **Turnamen Esports & Acara Musiman (`[E]`)**, **Papan Skor Berfilter** (`Global · Negara · Teman · Musiman`), dan **Kabinet 3D Langsung**.
-- **Modding SDK Komunitas (`Mods/`)**: Pemuat kartrid JSON otomatis lengkap dengan 2 mod resmi (*Syubadubin Hyper Swarm* & *Midnight Autobahn 3D*).
-- **8 Model 3D Blender MCP + 9 Artwork 2D Rodin MCP + 5 Paket Shader GLSL + Shader Pencahayaan 3D Tiga Arah**.
-- **Layanan Cloud Enterprise (`GameMachine.Services`)**: Menggunakan **Entity Framework Core 10** (PostgreSQL + SQLite otomatis), **Redis Distributed Cache**, **Microsoft Orleans 10 (`MatchmakingGrain`)**, **SignalR Client & Server Waktu Nyata**, **OpenTelemetry**, dan **Docker Compose**.
-- **Kontrol Multi-Platform**: Bawaan **Keyboard & Mouse**, dukungan penuh **Gamepad** di menu Options, deteksi otomatis **Steam Deck Big-Picture**, dan **Touch / Mobile Overlay** interaktif.
+- **Online Rollback Netplay (`[N]`)**: Netcode deterministik **120Hz Input-Delay + Rollback ala GGPO** (`NetInputPacket` 12-byte, ring buffer 128-frame tanpa alokasi memori, prediksi input, deteksi misprediksi & pemutaran ulang deterministik), relay frame waktu nyata via **SignalR `ArcadeHub`** & pengukuran ping RTT otomatis, **Lobi Netplay Rollback**, serta pil telemetri langsung pada HUD (`ROOM · PING · DELAY · RB · FRAME`).
+- **Layar About & Cinematic Scrolling Credits (`[C]` / `ABOUT`)**: Animasi starfield antariksa paralaks, guliran kredit otomatis interaktif (bisa Fast-Forward `3.2×`, Rewind, Jeda, dan Ulangi), ditemani **Emblem Koin Emas 3D Blender (`arcade_coin_emblem.glb`)** yang berputar langsung!
+- **12 Model 3D Blender Kustom (`.glb`)**: Tambahan **`cyber_samurai.glb`** (karakter 3D aktif di *Cyber Dojo 3D* & *Apex Champion 3D*), **`boss_dreadnought.glb`**, **`mecha_rex.glb`**, dan **`arcade_coin_emblem.glb`**.
+- **15 Artwork 2D Kustom + Ikon Aplikasi Resmi**: Sampul kustom unggulan (`art_neon_muncher`, `art_canyon_rally`, `art_afterburn_strike`, `art_prism_pyramid`, `art_dino_strikers`) serta ikon resmi **`app_icon.ico`** / **`app_icon.png`** pada Windows EXE, jendela aplikasi, Linux `.desktop`, dan macOS `.app`.
+- **5 Mod Komunitas Resmi (Total `105` Game Siap Main)**: Meliputi kelima template Modding SDK (`twinstick`, `racer3d`, `brick`, `shmup`, `lightgun3d`) lengkap dengan validator manifest `ModLoader.ValidateManifest`.
 
 ---
 
 ## Tangkapan Layar Langsung (Live Screenshots)
 
-### Hub Arcade 100 Game (Bahasa Indonesia & English)
+### Hub Arcade 105 Game (Bahasa Indonesia & English)
 ![Hub Bahasa Indonesia](docs/screenshots/08-hub-indonesian.png)
 
-### Koleksi Skin Kabinet & DLC · Papan Skor Global / Negara / Teman / Musiman
-| Skin Kabinet & DLC (`[F3]`) | Papan Skor Berfilter (`[L]`) |
+### Lobi Netplay Rollback (`[N]`) · Pertarungan 3D Cyber Samurai dengan HUD Rollback
+| Lobi Online Rollback Netplay (`[N]`) | Cyber Dojo 3D (`cyber_samurai.glb`) + HUD Rollback Aktif |
+| :---: | :---: |
+| ![Lobi Netplay Rollback](docs/screenshots/16-netplay-rollback-lobby.png) | ![Cyber Dojo 3D Netplay](docs/screenshots/17-game-cyber-dojo-3d-netplay.png) |
+
+### About & Cinematic Scrolling Credits (`[C]`) · Workshop 5 Mod Komunitas Resmi
+| About & Cinematic Scrolling Credits (`arcade_coin_emblem.glb`) | Workshop Mod Komunitas (`5 Mod Resmi`) |
+| :---: | :---: |
+| ![About & Scrolling Credits](docs/screenshots/18-about-scrolling-credits.png) | ![Workshop Mods](docs/screenshots/13-mods-workshop.png) |
+
+### Koleksi Skin Kabinet & DLC · Papan Skor Berfilter
+| Skin Kabinet & DLC (`[F3]`) | Papan Skor Global / Negara / Teman / Musiman (`[L]`) |
 | :---: | :---: |
 | ![Skin Kabinet](docs/screenshots/14-skins-dlc-store.png) | ![Papan Skor](docs/screenshots/15-leaderboards-scoped.png) |
 
-### Turnamen Esports (Piala 3D Blender) & Workshop Mod Komunitas
-| Turnamen Esports & Acara Musiman (`[E]`) | Tab Mod Komunitas (`Mods/`) |
+### Turnamen Esports (Piala 3D Blender) · Menu Pengaturan Mesin
+| Turnamen Esports & Acara Musiman (`[E]`) | Menu Pengaturan Mesin (`[O]`) |
 | :---: | :---: |
-| ![Turnamen Esports](docs/screenshots/09-tournaments-3d-trophy.png) | ![Workshop Mods](docs/screenshots/13-mods-workshop.png) |
-
-### Menu Pengaturan Mesin & Hub Utama (English)
-| Menu Pengaturan Mesin (`[O]`) | Hub 100 Game (English) |
-| :---: | :---: |
-| ![Pengaturan Mesin](docs/screenshots/03-options-controls.png) | ![Hub English](docs/screenshots/01-hub-launcher.png) |
+| ![Turnamen Esports](docs/screenshots/09-tournaments-3d-trophy.png) | ![Pengaturan Mesin](docs/screenshots/03-options-controls.png) |
 
 ### Cuplikan Gameplay 3D Blender & Klasik Isometrik
 | Sunset Horizon 3D (`supercar_retro.glb`) | Canyon Rally 3D (`rally_4x4.glb`) |
@@ -71,23 +76,23 @@ Unduh installer mandiri sesuai sistem operasi kamu dari **[GitHub Releases (v1.0
 | :---: | :---: |
 | ![Crisis Protocol 3D](docs/screenshots/07-game-crisis-protocol-3d.png) | ![Prism Pyramid](docs/screenshots/12-game-prism-pyramid.png) |
 
-| Neon Muncher (Labirin Neon) | Pratinjau Supercar 3D Blender |
+| Neon Muncher (Labirin Neon) | Hub Utama 105 Game (English) |
 | :---: | :---: |
-| ![Neon Muncher](docs/screenshots/04-game-neon-muncher.png) | ![3D Supercar Bay](docs/screenshots/02-hub-3d-showcase.png) |
+| ![Neon Muncher](docs/screenshots/04-game-neon-muncher.png) | ![Hub English](docs/screenshots/01-hub-launcher.png) |
 
 ---
 
-## 100 Game Arcade Siap Main + Modding SDK
+## 100 Game Arcade Siap Main + 5 Mod Resmi
 
 | Kategori | Jumlah | Ragam Gameplay & Fitur Utama |
 | :--- | :---: | :--- |
 | **Arcade Klasik** | **30** | Labirin Neon, Formasi Galaksi, Asteroid Fisika (2P), Penyeberang Jalan, Panjat Baja, Pertahanan Orbital, Kawanan Kelabang, Penggali Bawah Tanah, Piramida Kubus Isometrik, Susun Burger Dapur, Pemecah Blok Neon (2P), Perangkap Gelembung (2P), Olahraga Cakram Siber (2P), Labirin Bom Dungeon (2P) |
-| **Beat'em Up** | **15** | Game baku hantam 2.5D ko-op 1P/2P (jalanan hujan, jalan raya jura, pedang mitos, gorong-gorong, dojo siber, pelabuhan, sarang alien) dengan Bos unik |
-| **Pertarungan** | **15** | 6 Petarung Turnamen 2D + 4 Duel Katana/Senjata 2D + **5 Arena Pertarungan 3D Sejati Blender** (1P vs AI & 2P PvP Lokal) |
-| **Run & Gun** | **15** | 6 Komando Platform 8-Arah + 5 Arena Twin-Stick 360° + 4 Shmup Antariksa Gulir Samping Option-Pod (semua 1P/2P) |
+| **Beat'em Up** | **15** | Game baku hantam 2.5D ko-op 1P/2P (jalanan hujan, jalan raya jura `mecha_rex.glb`, pedang mitos, gorong-gorong, dojo siber, pelabuhan, sarang alien) dengan Bos unik |
+| **Pertarungan** | **15** | 6 Petarung Turnamen 2D + 4 Duel Katana/Senjata 2D + **5 Arena Pertarungan 3D Sejati Blender** (`fighter_cyber.glb` & `cyber_samurai.glb`, 1P/2P + Rollback Netplay Online) |
+| **Run & Gun** | **15** | 6 Komando Platform 8-Arah (`boss_dreadnought.glb`) + 5 Arena Twin-Stick 360° + 4 Shmup Antariksa Gulir Samping Option-Pod (semua 1P/2P) |
 | **Balapan 3D** | **13** | **Semua 3D Sejati**: 4 Supercar Pantai Synthwave (`supercar_retro.glb`) + 4 Sirkuit GT (`gt_racer.glb`) + 5 Reli Off-Road 4x4 (`rally_4x4.glb`) |
 | **Tembak & Rail 3D** | **12** | **Semua 3D Sejati**: 6 Tembak Rail Berlindung & Isi Ulang (`mech_drone.glb`) + 6 Tempur Pesawat Rail 3D (`starfighter_3d.glb`) |
-| **Mod Komunitas** | **2+ ∞** | Otomatis dimuat dari `Mods/*/mod.json` (*Syubadubin Hyper Swarm*, *Midnight Autobahn 3D*, serta mod kustom buatanmu!) |
+| **Mod Komunitas Resmi** | **5+ ∞** | Otomatis dimuat & divalidasi dari `Mods/*/mod.json`: `Cyber Brick Fever`, `Graviton Zenith DX`, `Midnight Autobahn 3D`, `Neon Precinct Zero 3D`, `Syubadubin Hyper Swarm` |
 
 ---
 
@@ -97,20 +102,20 @@ Unduh installer mandiri sesuai sistem operasi kamu dari **[GitHub Releases (v1.0
 git clone https://github.com/SyubadubinStudios/GameMachine.git
 cd GameMachine
 
-# Kompilasi & jalankan seluruh Unit Test + Integration Test (EF Core + Orleans + SignalR + 100 Game)
+# Kompilasi & jalankan seluruh 10 Unit Test + Integration Test (Rollback Netcode + SignalR Relay + EF Core + Orleans + 105 Game)
 dotnet build GameMachine.sln -c Release
 dotnet test GameMachine.sln -c Release
 
 # Jalankan Aplikasi Desktop/Handheld Game Machine
 dotnet run --project src/GameMachine.Launcher -c Release
 
-# Opsional: Jalankan Layanan Online (EF Core + Redis + Orleans + SignalR + OpenTelemetry)
+# Opsional: Jalankan Layanan Online (EF Core + Redis + Orleans + SignalR Rollback Hub + OpenTelemetry)
 dotnet run --project src/GameMachine.Services -c Release
 # Atau via Docker Compose lengkap:
 docker compose up --build
 
 # Membuat ulang seluruh installer multi-platform secara lokal:
-.\scripts\build-installers.ps1 -Version "1.0.0"
+.\scripts\build-installers.ps1 -Version "2.0.0"
 ```
 
 ---
@@ -120,8 +125,8 @@ docker compose up --build
 | Topik | Bahasa Indonesia | English |
 | :--- | :--- | :--- |
 | **README Utama & Unduhan** | [README.id.md](README.id.md) | [README.md](README.md) |
-| **Arsitektur, Layanan Cloud & Modding SDK** | [docs/id/arsitektur.md](docs/id/arsitektur.md) | [docs/en/architecture.md](docs/en/architecture.md) |
-| **Panduan 100 Game, Turnamen & Kontrol** | [docs/id/panduan-game-dan-kontrol.md](docs/id/panduan-game-dan-kontrol.md) | [docs/en/games-and-controls.md](docs/en/games-and-controls.md) |
+| **Arsitektur, Rollback Netplay & Modding SDK** | [docs/id/arsitektur.md](docs/id/arsitektur.md) | [docs/en/architecture.md](docs/en/architecture.md) |
+| **Panduan 105 Game, Netplay, Turnamen & Kontrol** | [docs/id/panduan-game-dan-kontrol.md](docs/id/panduan-game-dan-kontrol.md) | [docs/en/games-and-controls.md](docs/en/games-and-controls.md) |
 | **Roadmap & Progres Lengkap** | [PLAN.md](PLAN.md) · [Progress.md](Progress.md) | [PLAN.md](PLAN.md) · [Progress.md](Progress.md) |
 
 ---

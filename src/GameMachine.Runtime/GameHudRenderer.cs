@@ -72,6 +72,21 @@ public static class GameHudRenderer
             Raylib.DrawCircleV(new Vector2(lx - 2f, 25f), 2.5f, Palette.WarmIvory);
         }
 
+        // GGPO Rollback Netplay live telemetry pill (when active)
+        if (ctx.LiveService?.Netplay.IsActive == true)
+        {
+            var t = ctx.LiveService.Netplay.GetTelemetry();
+            string modeTag = t.IsLoopback ? "SIM" : "LIVE";
+            string netText = $"NETPLAY {modeTag} · {t.RoomCode} · {t.PingMs}ms · DELAY:{t.InputDelayFrames}f · RB:{t.TotalRollbacks} · F:{t.CurrentFrame:D4}";
+            Vector2 nSz = Raylib.MeasureTextEx(assets.MonoFont, netText, 13f, 0.5f);
+            float pillW = nSz.X + 34f;
+            Rectangle pill = new((GameContext.Width - pillW) * 0.5f, GameContext.Height - 56, pillW, 24);
+            Color pillCol = t.TotalRollbacks > 0 ? Palette.MarqueeAmber : Palette.PhosphorMint;
+            DrawHelpers.DrawPanel(pill, Palette.WithAlpha(Palette.CabinetVoid, 232), pillCol, 0.45f, 1.4f);
+            Raylib.DrawCircle((int)pill.X + 12, (int)(pill.Y + 12), 4f, pillCol);
+            Raylib.DrawTextEx(assets.MonoFont, netText, new Vector2(pill.X + 22, pill.Y + 5), 13f, 0.5f, Palette.WarmIvory);
+        }
+
         // Subtle bottom control hint strip
         string hint = game.Descriptor.ControlsHint(ctx.Settings.InputDevice);
         Raylib.DrawRectangle(0, GameContext.Height - 26, GameContext.Width, 26, Palette.WithAlpha(Palette.CabinetVoid, 180));

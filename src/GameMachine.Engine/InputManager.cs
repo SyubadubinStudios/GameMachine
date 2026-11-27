@@ -251,4 +251,9 @@ public sealed class InputManager
                          (padAssist && Raylib.IsGamepadButtonPressed(pad, GamepadButton.LeftTrigger1));
         ScreenshotPressed = Raylib.IsKeyPressed(KeyboardKey.F12);
     }
+
+    /// <summary>
+    /// Injects Rollback Netcode resolved remote Player 2 input for real-time Online Co-op / PvP!
+    /// </summary>
+    public void ApplyRemotePlayer2Input(PlayerInputState remoteP2) => P2 = remoteP2;
 }

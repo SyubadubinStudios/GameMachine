@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>GameMachine.Launcher</RootNamespace>
     <AssemblyName>GameMachine</AssemblyName>
+    <ApplicationIcon>..\..\Assets\app_icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\GameMachine.Engine\GameMachine.Engine.csproj" />

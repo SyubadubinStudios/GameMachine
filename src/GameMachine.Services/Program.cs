@@ -168,6 +168,22 @@ public sealed class ArcadeHub : Hub
     {
         await Clients.Group(roomCode).SendAsync("LiveScore", new { playerName, score });
     }
+
+    /// <summary>
+    /// Ultra-low-latency GGPO Rollback input frame relay to peer(s) in the same Co-op / PvP room.
+    /// </summary>
+    public async Task SendInputFrame(string roomCode, uint frame, sbyte moveX, sbyte moveY, ushort buttonMask, uint checksum)
+    {
+        await Clients.OthersInGroup(roomCode).SendAsync("RemoteInputFrame", frame, moveX, moveY, buttonMask, checksum);
+    }
+
+    /// <summary>
+    /// Round-trip ping echo for live Netplay latency (ms) display and adaptive input delay.
+    /// </summary>
+    public async Task RequestSyncPing(string roomCode, long clientTimestampMs)
+    {
+        await Clients.Caller.SendAsync("SyncPong", roomCode, clientTimestampMs);
+    }
 }
 
 public partial class Program { }

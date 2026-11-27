@@ -14,10 +14,347 @@ public sealed class MenuScreens
     private int _optCursor;
     private int _tourCursor;
     private int _skinCursor;
+    private int _netCursor;
+    private int _netDelay = 2;
+    private bool _netForceLoopback;
+    private float _creditsScrollY;
+    private bool _creditsPaused;
+    private float _creditsSpeedMult = 1f;
     private int _lbScopeIdx; // 0=Global, 1=Country (ID), 2=Friends, 3=Seasonal S01
     private const int OptRows = 15; // 14 settings + Save button
 
+    private enum CreditLineKind { Spacer, Title, Section, Spotlight, Role, Name, Detail, Divider, Finale }
+    private readonly record struct CreditLine(CreditLineKind Kind, string En, string Id);
+
+    private static readonly CreditLine[] CreditScript =
+    {
+        new(CreditLineKind.Title,     "GAME MACHINE", "GAME MACHINE"),
+        new(CreditLineKind.Detail,    "ULTIMATE ARCADE REBORN COLLECTION · v2.0.0", "KOLEKSI ARCADE REBORN TERBAIK · v2.0.0"),
+        new(CreditLineKind.Detail,    "\"100 Arcade Legends. One Machine. Endless Fun.\"", "\"100 Legenda Arcade. Satu Mesin. Keseruan Tanpa Batas.\""),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "CREATED & DIRECTED BY", "DICIPTAKAN & DISUTRADARAI OLEH"),
+        new(CreditLineKind.Spotlight, "ARIANA MISCHA FADHILA", "ARIANA MISCHA FADHILA"),
+        new(CreditLineKind.Name,      "SYUBADUBIN STUDIOS", "SYUBADUBIN STUDIOS"),
+        new(CreditLineKind.Detail,    "Lead Creator · Vision · Game Direction & Publishing", "Kreator Utama · Visi · Arahan Game & Penerbitan"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "ARCADE LIBRARY & GAMEPLAY ENGINEERING", "KOLEKSI ARCADE & REKAYASA GAMEPLAY"),
+        new(CreditLineKind.Role,      "100 BUILT-IN ORIGINAL GAMES · 24 ENGINES", "100 GAME ORISINAL BAWAAN · 24 ENGINE"),
+        new(CreditLineKind.Name,      "30 Classic · 15 Beat'em Up · 15 Fighting", "30 Klasik · 15 Beat'em Up · 15 Pertarungan"),
+        new(CreditLineKind.Name,      "15 Run & Gun · 13 Racing 3D · 12 Light Gun 3D", "15 Run & Gun · 13 Balapan 3D · 12 Tembak 3D"),
+        new(CreditLineKind.Detail,    "Deterministic 120Hz Fixed-Timestep · Zero-Alloc VFX Pools", "Simulasi Deterministik 120Hz · Pool VFX Tanpa Alokasi"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "ONLINE ROLLBACK NETPLAY & CLOUD STACK", "NETPLAY ROLLBACK ONLINE & CLOUD"),
+        new(CreditLineKind.Role,      "GGPO-STYLE DETERMINISTIC ROLLBACK NETCODE", "NETCODE ROLLBACK DETERMINISTIK ALA GGPO"),
+        new(CreditLineKind.Name,      "128-Frame Ring Buffer · 12-Byte Input Packets", "Ring Buffer 128-Frame · Paket Input 12-Byte"),
+        new(CreditLineKind.Name,      "SignalR Frame Relay · Microsoft Orleans 10", "Relay Frame SignalR · Microsoft Orleans 10"),
+        new(CreditLineKind.Name,      "EF Core 10 (PostgreSQL/SQLite) · Redis · OpenTelemetry", "EF Core 10 (PostgreSQL/SQLite) · Redis · OpenTelemetry"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "3D MODELING & VISUAL PIPELINE", "MODELING 3D & PIPELINE VISUAL"),
+        new(CreditLineKind.Role,      "12 BESPOKE BLENDER 3D MODELS (.GLB)", "12 MODEL 3D BLENDER KUSTOM (.GLB)"),
+        new(CreditLineKind.Name,      "Cyber Samurai · Hover Dreadnought MK-IX · Mecha-Rex", "Cyber Samurai · Hover Dreadnought MK-IX · Mecha-Rex"),
+        new(CreditLineKind.Name,      "Syubadubin Coin Emblem · Retro Supercar · GT Racer", "Emblem Koin Syubadubin · Supercar Retro · GT Racer"),
+        new(CreditLineKind.Name,      "Rally 4x4 · Starfighter · Cyber Fighter · Mech Drone", "Reli 4x4 · Pesawat Tempur · Cyber Fighter · Mech Drone"),
+        new(CreditLineKind.Name,      "Golden Championship Trophy · Candy Arcade Cabinet", "Piala Emas Kejuaraan · Kabinet Arcade Candy"),
+        new(CreditLineKind.Role,      "15 BESPOKE 2D ARTWORKS & APP ICON", "15 ARTWORK 2D KUSTOM & IKON APLIKASI"),
+        new(CreditLineKind.Name,      "Rodin MCP Artwork Suite · Midnight Candy Cabinet UI", "Suite Artwork Rodin MCP · UI Midnight Candy Cabinet"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "AUDIO SYNTHESIS & SHADER PACKS", "SINTESIS AUDIO & PAKET SHADER"),
+        new(CreditLineKind.Role,      "PROCEDURAL FM & CHIPTUNE SYNTHWAVE ENGINE", "ENGINE SYNTHWAVE FM & CHIPTUNE PROSEDURAL"),
+        new(CreditLineKind.Name,      "5 Community GLSL Shaders + 3-Point Lit3D Shader", "5 Shader GLSL Komunitas + Shader Lit3D 3-Arah"),
+        new(CreditLineKind.Detail,    "Candy HDR · Arcade CRT · Neon Synthwave · Emerald · Amber", "Candy HDR · Arcade CRT · Neon Synthwave · Emerald · Amber"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "COMMUNITY MODDING ECOSYSTEM", "EKOSISTEM MOD KOMUNITAS"),
+        new(CreditLineKind.Role,      "5 OFFICIAL MODS · ZERO-RECOMPILE JSON SDK", "5 MOD RESMI · SDK JSON TANPA KOMPILASI ULANG"),
+        new(CreditLineKind.Name,      "Syubadubin Hyper Swarm · Midnight Autobahn 3D", "Syubadubin Hyper Swarm · Midnight Autobahn 3D"),
+        new(CreditLineKind.Name,      "Cyber Brick Fever · Graviton Zenith DX · Neon Precinct Zero", "Cyber Brick Fever · Graviton Zenith DX · Neon Precinct Zero"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "MULTI-PLATFORM & OPEN-SOURCE TECH", "TEKNOLOGI MULTI-PLATFORM & OPEN-SOURCE"),
+        new(CreditLineKind.Name,      ".NET 10 · Raylib-cs 7.0.2 · OpenGL 3.3 · Blender 5", ".NET 10 · Raylib-cs 7.0.2 · OpenGL 3.3 · Blender 5"),
+        new(CreditLineKind.Detail,    "Windows x64 · Linux & Steam Deck · macOS Apple Silicon & Intel", "Windows x64 · Linux & Steam Deck · macOS Apple Silicon & Intel"),
+        new(CreditLineKind.Divider,   "", ""),
+
+        new(CreditLineKind.Section,   "SPECIAL THANKS", "TERIMA KASIH KHUSUS"),
+        new(CreditLineKind.Name,      "Every Arcade Player, High-Score Chaser & Mod Creator", "Seluruh Pemain Arcade, Pengejar Skor & Kreator Mod"),
+        new(CreditLineKind.Name,      "Family, Friends & Supporters of Syubadubin Studios", "Keluarga, Sahabat & Pendukung Syubadubin Studios"),
+        new(CreditLineKind.Spacer,    "", ""),
+        new(CreditLineKind.Finale,    "THANK YOU FOR PLAYING!", "TERIMA KASIH SUDAH BERMAIN!"),
+        new(CreditLineKind.Detail,    "INSERT COIN TO CONTINUE THE LEGEND · SYUBADUBIN STUDIOS", "MASUKKAN KOIN UNTUK MELANJUTKAN LEGENDA · SYUBADUBIN STUDIOS"),
+    };
+
+    private static readonly (float X, float Y, float Speed, float Size)[] CreditStars = BuildCreditStars();
+
+    private static (float X, float Y, float Speed, float Size)[] BuildCreditStars()
+    {
+        var arr = new (float, float, float, float)[72];
+        uint seed = 0x59B02026u;
+        for (int i = 0; i < arr.Length; i++)
+        {
+            seed = seed * 1664525u + 1013904223u;
+            float x = (seed & 0xFFFF) / 65535f;
+            seed = seed * 1664525u + 1013904223u;
+            float y = (seed & 0xFFFF) / 65535f;
+            float sp = 14f + (i % 4) * 12f;
+            float sz = 1.0f + (i % 3) * 0.7f;
+            arr[i] = (x, y, sp, sz);
+        }
+        return arr;
+    }
+
+    public void ResetCreditsScroll(float initialScroll = 0f)
+    {
+        _creditsScrollY = initialScroll;
+        _creditsPaused = false;
+        _creditsSpeedMult = 1f;
+    }
+
+    public bool UpdateCredits(GameContext ctx, float dt)
+    {
+        var inp = ctx.Input;
+        if (inp.BackPressed || inp.MouseRightPressed)
+        {
+            ctx.Audio.PlaySfx(SfxId.UiBack);
+            return true;
+        }
+        if (Raylib.IsKeyPressed(KeyboardKey.P))
+        {
+            _creditsPaused = !_creditsPaused;
+            ctx.Audio.PlaySfx(SfxId.UiHover, _creditsPaused ? 0.85f : 1.15f);
+        }
+        if (Raylib.IsKeyPressed(KeyboardKey.R))
+        {
+            _creditsScrollY = 0f;
+            _creditsPaused = false;
+            ctx.Audio.PlaySfx(SfxId.UiHover, 1.25f);
+        }
+
+        // Clickable mini playback controls in cinema bar
+        if (inp.MouseLeftPressed)
+        {
+            if (Raylib.CheckCollisionPointRec(inp.MousePos, new Rectangle(1086, 98, 134, 24)))
+            {
+                _creditsPaused = !_creditsPaused;
+                ctx.Audio.PlaySfx(SfxId.UiHover);
+            }
+        }
+
+        bool fast = Raylib.IsKeyDown(KeyboardKey.Space) || Raylib.IsKeyDown(KeyboardKey.Down) || Raylib.IsKeyDown(KeyboardKey.S);
+        bool rewind = Raylib.IsKeyDown(KeyboardKey.Up) || Raylib.IsKeyDown(KeyboardKey.W);
+
+        _creditsSpeedMult = rewind ? -2.6f : (fast ? 3.2f : (_creditsPaused ? 0f : 1f));
+
+        float totalH = ComputeCreditsTotalHeight();
+        float maxScroll = totalH + 560f;
+        _creditsScrollY += dt * 46f * _creditsSpeedMult;
+        if (inp.MouseWheel != 0f)
+            _creditsScrollY -= inp.MouseWheel * 42f;
+
+        if (_creditsScrollY > maxScroll) _creditsScrollY = 0f;
+        if (_creditsScrollY < 0f) _creditsScrollY = rewind ? maxScroll : 0f;
+        return false;
+    }
+
+    private static float ComputeCreditsTotalHeight()
+    {
+        float h = 0f;
+        for (int i = 0; i < CreditScript.Length; i++)
+            h += GetCreditLineHeight(CreditScript[i].Kind);
+        return h;
+    }
+
+    private static float GetCreditLineHeight(CreditLineKind k) => k switch
+    {
+        CreditLineKind.Title => 54f,
+        CreditLineKind.Section => 42f,
+        CreditLineKind.Spotlight => 78f,
+        CreditLineKind.Role => 28f,
+        CreditLineKind.Name => 30f,
+        CreditLineKind.Detail => 25f,
+        CreditLineKind.Divider => 30f,
+        CreditLineKind.Finale => 52f,
+        _ => 26f
+    };
+
+    private static readonly string[] FeaturedNetplayGameIds =
+    {
+        "cyber-dojo-3d",
+        "poly-fighters-3d",
+        "metro-brawlers",
+        "chrome-commando",
+        "hyper-duelist",
+        "hyper-disc"
+    };
+
     public CabinetSkin SelectedSkin => CabinetSkins.All[_skinCursor];
+
+    public string SelectedNetplayModel(IReadOnlyList<GameDescriptor> catalog)
+    {
+        string id = FeaturedNetplayGameIds[_netCursor];
+        return catalog.FirstOrDefault(g => g.Id == id)?.ModelKey ?? "cyber_samurai";
+    }
+
+    public bool UpdateNetplayLobby(GameContext ctx, out string? launchGameId, out int inputDelayFrames, out bool forceLoopback)
+    {
+        launchGameId = null;
+        inputDelayFrames = _netDelay;
+        forceLoopback = _netForceLoopback;
+        var inp = ctx.Input;
+        int n = FeaturedNetplayGameIds.Length;
+
+        if (inp.BackPressed || inp.MouseRightPressed) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
+        if (inp.P1.LeftPressed && _netCursor % 2 == 1) { _netCursor--; ctx.Audio.PlaySfx(SfxId.UiHover); }
+        if (inp.P1.RightPressed && _netCursor % 2 == 0 && _netCursor + 1 < n) { _netCursor++; ctx.Audio.PlaySfx(SfxId.UiHover); }
+        if (inp.P1.UpPressed && _netCursor >= 2) { _netCursor -= 2; ctx.Audio.PlaySfx(SfxId.UiHover); }
+        if (inp.P1.DownPressed && _netCursor + 2 < n) { _netCursor += 2; ctx.Audio.PlaySfx(SfxId.UiHover); }
+
+        if (Raylib.IsKeyPressed(KeyboardKey.Q)) { _netDelay = Math.Max(0, _netDelay - 1); ctx.Audio.PlaySfx(SfxId.UiHover, 0.9f); }
+        if (Raylib.IsKeyPressed(KeyboardKey.E)) { _netDelay = Math.Min(4, _netDelay + 1); ctx.Audio.PlaySfx(SfxId.UiHover, 1.15f); }
+        if (Raylib.IsKeyPressed(KeyboardKey.M)) { _netForceLoopback = !_netForceLoopback; ctx.Audio.PlaySfx(SfxId.UiHover, 1.1f); }
+
+        if (inp.MouseLeftPressed)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                if (Raylib.CheckCollisionPointRec(inp.MousePos, GetNetArenaCardRect(i)))
+                {
+                    if (_netCursor == i)
+                    {
+                        launchGameId = FeaturedNetplayGameIds[i];
+                        inputDelayFrames = _netDelay;
+                        forceLoopback = _netForceLoopback;
+                        return true;
+                    }
+                    _netCursor = i;
+                    ctx.Audio.PlaySfx(SfxId.UiHover);
+                    return false;
+                }
+            }
+            if (Raylib.CheckCollisionPointRec(inp.MousePos, new Rectangle(40, 588, 352, 54)))
+            {
+                _netDelay = (_netDelay + 1) % 5;
+                ctx.Audio.PlaySfx(SfxId.UiHover, 1.1f);
+                return false;
+            }
+            if (Raylib.CheckCollisionPointRec(inp.MousePos, new Rectangle(408, 588, 352, 54)))
+            {
+                _netForceLoopback = !_netForceLoopback;
+                ctx.Audio.PlaySfx(SfxId.UiHover, 1.1f);
+                return false;
+            }
+            if (Raylib.CheckCollisionPointRec(inp.MousePos, new Rectangle(810, 594, 412, 52)))
+            {
+                launchGameId = FeaturedNetplayGameIds[_netCursor];
+                inputDelayFrames = _netDelay;
+                forceLoopback = _netForceLoopback;
+                return true;
+            }
+        }
+
+        if (inp.ConfirmPressed)
+        {
+            launchGameId = FeaturedNetplayGameIds[_netCursor];
+            inputDelayFrames = _netDelay;
+            forceLoopback = _netForceLoopback;
+            return true;
+        }
+        return false;
+    }
+
+    public void RenderNetplayLobby(GameContext ctx, IReadOnlyList<GameDescriptor> catalog, RenderTexture2D preview3D, float appTime)
+    {
+        var assets = ctx.Assets;
+        DrawHelpers.DrawGridBackdrop(GameContext.Width, GameContext.Height, appTime, Palette.PhosphorMint);
+        DrawScreenHeader(assets, Localization.T("net.title"), Palette.PhosphorMint);
+
+        // Top GGPO Rollback Protocol Telemetry Bar
+        Rectangle bar = new(40, 82, 1200, 56);
+        DrawHelpers.DrawPanel(bar, Palette.CabinetIndigo, Palette.PhosphorMint, 0.14f, 1.5f);
+        Raylib.DrawTextEx(assets.BodyBoldFont, Localization.T("net.subtitle"), new Vector2(58, 92), 16, 0.35f, Palette.WarmIvory);
+        Raylib.DrawTextEx(assets.MonoFont, "12-BYTE QUANTIZED PACKET · 128-FRAME RING BUFFER · PREDICTION + MISPREDICTION REPLAY · ORLEANS + SIGNALR",
+            new Vector2(58, 115), 12.2f, 0.4f, Palette.PhosphorMint);
+
+        bool liveAvail = ctx.LiveService?.IsSignalRConnected == true && !_netForceLoopback;
+        DrawHelpers.DrawBadge(new Vector2(1015, 98), liveAvail ? "SIGNALR LIVE READY" : "LOOPBACK SIM READY",
+            assets.MonoFont, liveAvail ? Palette.PhosphorMint : Palette.MarqueeAmber, Palette.CabinetVoid, 12.5f);
+
+        // Left Section: 6 Featured 2P Rollback Arenas (2x3 grid)
+        Raylib.DrawTextEx(assets.DisplayFont, Localization.T("net.arenas"), new Vector2(42, 152), 24, 1.1f, Palette.WarmIvory);
+
+        GameDescriptor? selDesc = null;
+        for (int i = 0; i < FeaturedNetplayGameIds.Length; i++)
+        {
+            var g = catalog.FirstOrDefault(x => x.Id == FeaturedNetplayGameIds[i]);
+            if (g is null) continue;
+            bool foc = i == _netCursor;
+            if (foc) selDesc = g;
+            Rectangle r = GetNetArenaCardRect(i);
+
+            DrawHelpers.DrawPanel(r, foc ? Palette.PanelElevated : Palette.CabinetIndigo,
+                foc ? Palette.PhosphorMint : Palette.HairlineBorder, 0.1f, foc ? 2.2f : 1.1f);
+
+            // Left art thumbnail strip
+            Rectangle thumb = new(r.X + 8, r.Y + 8, 96, r.Height - 16);
+            if (assets.TryGetTexture(g.ArtTextureKey, out Texture2D art))
+                DrawHelpers.DrawCoverTexture(art, thumb, Color.White);
+            else
+                Raylib.DrawRectangleRec(thumb, Palette.AnodizedSteel);
+            Raylib.DrawRectangleRoundedLinesEx(thumb, 0.08f, 4, 1.2f, g.AccentColor);
+
+            Raylib.DrawTextEx(assets.DisplayFont, g.Title.ToUpperInvariant(), new Vector2(r.X + 116, r.Y + 12), 23, 0.8f,
+                foc ? Palette.PhosphorMint : Palette.WarmIvory);
+            Raylib.DrawTextEx(assets.BodyFont, g.Subtitle, new Vector2(r.X + 116, r.Y + 42), 14, 0.3f, Palette.MutedSlate);
+            DrawHelpers.DrawBadge(new Vector2(r.X + 116, r.Y + 78), g.Is3D ? "3D ROLLBACK 2P" : "HD 2D ROLLBACK 2P",
+                assets.MonoFont, Palette.WithAlpha(g.AccentColor, 46), g.AccentColor, 11.5f);
+        }
+
+        // Bottom-Left Settings Pills: Input Delay & Transport Mode
+        Rectangle delayR = new(40, 588, 352, 54);
+        DrawHelpers.DrawPanel(delayR, Palette.AnodizedSteel, Palette.MarqueeAmber, 0.18f, 1.3f);
+        Raylib.DrawTextEx(assets.MonoFont, $"{Localization.T("net.delay")} [Q/E]", new Vector2(delayR.X + 14, delayR.Y + 8), 11.5f, 0.4f, Palette.MutedSlate);
+        Raylib.DrawTextEx(assets.DisplayFont, $"<  {_netDelay} FRAMES ({_netDelay * 8.3f:0.#} ms)  >", new Vector2(delayR.X + 14, delayR.Y + 24), 22, 0.8f, Palette.MarqueeAmber);
+
+        Rectangle modeR = new(408, 588, 352, 54);
+        DrawHelpers.DrawPanel(modeR, Palette.AnodizedSteel, Palette.ElectricCobalt, 0.18f, 1.3f);
+        Raylib.DrawTextEx(assets.MonoFont, $"{Localization.T("net.mode")} [M]", new Vector2(modeR.X + 14, modeR.Y + 8), 11.5f, 0.4f, Palette.MutedSlate);
+        string modeVal = _netForceLoopback ? Localization.T("net.mode_sim") : Localization.T("net.mode_live");
+        Raylib.DrawTextEx(assets.DisplayFont, modeVal, new Vector2(modeR.X + 14, modeR.Y + 24), 22, 0.8f, Palette.ElectricCobalt);
+
+        // Right Column: Live Blender 3D Model Bay + Protocol Spec + Launch CTA
+        Rectangle right = new(792, 152, 448, 506);
+        DrawHelpers.DrawPanel(right, Palette.CabinetIndigo, Palette.PhosphorMint, 0.05f, 1.7f);
+
+        Rectangle vp = new(808, 168, 416, 256);
+        Raylib.DrawTexturePro(preview3D.Texture, new Rectangle(0, 0, preview3D.Texture.Width, -preview3D.Texture.Height), vp, Vector2.Zero, 0f, Color.White);
+        Raylib.DrawRectangleRoundedLinesEx(vp, 0.04f, 6, 1.6f, Palette.PhosphorMint);
+        DrawHelpers.DrawBadge(new Vector2(820, 178),
+            selDesc?.ModelKey == "cyber_samurai" ? "BLENDER 3D · CYBER SAMURAI" : "BLENDER 3D LIVE ARENA",
+            assets.MonoFont, Palette.WithAlpha(Palette.CabinetVoid, 220), Palette.PhosphorMint, 12f);
+
+        if (selDesc is not null)
+        {
+            Raylib.DrawTextEx(assets.DisplayFont, selDesc.Title.ToUpperInvariant(), new Vector2(812, 438), 32, 1.1f, Palette.WarmIvory);
+            Raylib.DrawTextEx(assets.BodyBoldFont, selDesc.Subtitle, new Vector2(812, 474), 15.5f, 0.4f, selDesc.AccentColor);
+            Raylib.DrawTextEx(assets.MonoFont, $"MAX ROLLBACK: 10 FRAMES · TICK: 120Hz · PING SYNC: AUTO", new Vector2(812, 508), 12f, 0.35f, Palette.MutedSlate);
+            Raylib.DrawTextEx(assets.MonoFont, $"ROOM PROTOCOL: ORLEANS MATCHMAKING + SIGNALR HUB", new Vector2(812, 528), 12f, 0.35f, Palette.ElectricCobalt);
+            Raylib.DrawTextEx(assets.MonoFont, $"CONTROLS: P1 WASD+J/K/L  vs  REMOTE P2 (GGPO SYNC)", new Vector2(812, 548), 12f, 0.35f, Palette.MarqueeAmber);
+        }
+
+        DrawHelpers.DrawArcadeButton(new Rectangle(810, 594, 412, 52), Localization.T("net.launch"), assets.DisplayFont, true, Palette.PhosphorMint, appTime);
+        DrawHelpers.DrawCenteredText(assets.MonoFont, Localization.T("net.footer"), 640, 682, 13.5f, 0.5f, Palette.MutedSlate);
+    }
+
+    private static Rectangle GetNetArenaCardRect(int idx)
+    {
+        int col = idx % 2;
+        int row = idx / 2;
+        return new Rectangle(40 + col * 368, 186 + row * 130, 352, 118);
+    }
 
     public bool UpdateSkinsStore(GameContext ctx, GameSettings s, out string? toastMsg)
     {
@@ -472,35 +809,179 @@ public sealed class MenuScreens
         DrawHelpers.DrawCenteredText(assets.MonoFont, Localization.T("cred.back"), 640, 682, 15, 0.8f, Palette.MutedSlate);
     }
 
-    public void RenderCredits(GameContext ctx, float appTime)
+    public void RenderCredits(GameContext ctx, RenderTexture2D emblem3D, float appTime)
     {
         var assets = ctx.Assets;
         DrawHelpers.DrawGridBackdrop(GameContext.Width, GameContext.Height, appTime, Palette.MarqueeAmber);
         DrawScreenHeader(assets, Localization.T("cred.title"), Palette.MarqueeAmber);
 
-        Rectangle card = new(180, 108, 920, 540);
-        DrawHelpers.DrawPanel(card, Palette.CabinetIndigo, Palette.MarqueeAmber, 0.05f, 2f);
+        // ============================================================
+        // LEFT PANEL — ABOUT GAME MACHINE & LIVE 3D GOLDEN COIN EMBLEM
+        // ============================================================
+        Rectangle aboutCard = new(36, 84, 434, 574);
+        DrawHelpers.DrawPanel(aboutCard, Palette.CabinetIndigo, Palette.MarqueeAmber, 0.05f, 1.8f);
 
-        if (assets.TryGetTexture("hub_hero", out Texture2D hero))
+        // Live 3D Syubadubin Golden Coin Emblem Viewport
+        Rectangle vp = new(50, 98, 406, 206);
+        Raylib.DrawTexturePro(emblem3D.Texture, new Rectangle(0, 0, emblem3D.Texture.Width, -emblem3D.Texture.Height), vp, Vector2.Zero, 0f, Color.White);
+        Raylib.DrawRectangleRoundedLinesEx(vp, 0.04f, 6, 1.6f, Palette.MarqueeAmber);
+        DrawHelpers.DrawBadge(new Vector2(60, 108), "BLENDER 3D · GOLDEN COIN", assets.MonoFont,
+            Palette.WithAlpha(Palette.CabinetVoid, 215), Palette.MarqueeAmber, 11.5f);
+        DrawHelpers.DrawBadge(new Vector2(364, 108), "v2.0.0", assets.MonoFont,
+            Palette.PhosphorMint, Palette.CabinetVoid, 12f);
+
+        // Creator Spotlight Card
+        Rectangle creatorBox = new(50, 316, 406, 84);
+        DrawHelpers.DrawPanel(creatorBox, Palette.AnodizedSteel, Palette.PhosphorMint, 0.12f, 1.6f);
+        DrawHelpers.DrawCenteredText(assets.DisplayFont, "ARIANA MISCHA FADHILA", 253, 325, 29, 1.4f, Palette.PhosphorMint);
+        DrawHelpers.DrawCenteredText(assets.BodyBoldFont, "SYUBADUBIN STUDIOS", 253, 357, 15.5f, 1.4f, Palette.MarqueeAmber);
+        DrawHelpers.DrawCenteredText(assets.BodyFont, Localization.T("app.credit.full"), 253, 378, 12.2f, 0.25f, Palette.MutedSlate);
+
+        // Concise About Description
+        DrawWrappedAboutText(assets.BodyFont, Localization.T("cred.about_desc"), new Rectangle(52, 412, 402, 58), 13.8f, Palette.WarmIvory);
+
+        // 2x2 Spec Tiles
+        DrawAboutSpecTile(assets, new Rectangle(50, 480, 198, 76), "LIBRARY", "105 GAMES", "100 Built-in + 5 Mods", Palette.MarqueeAmber);
+        DrawAboutSpecTile(assets, new Rectangle(258, 480, 198, 76), "3D & 2D ASSETS", "12 3D · 15 2D", "Blender + Rodin MCP", Palette.ElectricCobalt);
+        DrawAboutSpecTile(assets, new Rectangle(50, 566, 198, 76), "MULTIPLAYER", "GGPO 120Hz", "Rollback + SignalR", Palette.PhosphorMint);
+        DrawAboutSpecTile(assets, new Rectangle(258, 566, 198, 76), "ARCHITECTURE", ".NET 10", "Raylib-cs · Orleans", Palette.SunsetCoral);
+
+        // ============================================================
+        // RIGHT PANEL — CINEMATIC STARFIELD & SCROLLING CREDITS REEL
+        // ============================================================
+        Rectangle cinema = new(488, 84, 756, 574);
+        DrawHelpers.DrawPanel(cinema, Palette.CabinetVoid, Palette.HairlineBorder, 0.04f, 1.7f);
+
+        int scX = 496, scY = 92, scW = 740, scH = 558;
+        Raylib.BeginScissorMode(scX, scY, scW, scH);
+
+        // Deep space animated starfield + subtle synthwave glow horizon
+        Raylib.DrawRectangleGradientV(scX, scY, scW, scH, Palette.CabinetVoid, Palette.WithAlpha(Palette.CabinetIndigo, 215));
+        for (int s = 0; s < CreditStars.Length; s++)
         {
-            DrawHelpers.DrawCoverTexture(hero, new Rectangle(196, 124, 888, 210), Palette.WithAlpha(Color.White, 195));
-            Raylib.DrawRectangleGradientV(196, 224, 888, 110, Palette.WithAlpha(Palette.CabinetIndigo, 0), Palette.CabinetIndigo);
+            var st = CreditStars[s];
+            float sx = scX + st.X * scW;
+            float sy = scY + ((st.Y * scH - appTime * st.Speed) % scH + scH) % scH;
+            byte alpha = (byte)(100 + 110 * (0.5f + 0.5f * MathF.Sin(appTime * 3.1f + s)));
+            Color sc = (s % 5 == 0) ? Palette.MarqueeAmber : ((s % 7 == 0) ? Palette.PhosphorMint : Palette.WarmIvory);
+            Raylib.DrawCircleV(new Vector2(sx, sy), st.Size, Palette.WithAlpha(sc, alpha));
         }
 
-        DrawHelpers.DrawCenteredText(assets.DisplayFont, "GAME MACHINE — 100 ARCADE LEGENDS COMPLETE EDITION", 640, 348, 36, 1.4f, Palette.MarqueeAmber);
-        DrawHelpers.DrawCenteredText(assets.BodyBoldFont, Localization.T("app.tagline"), 640, 392, 18, 0.5f, Palette.WarmIvory);
+        // Subtle glowing arcade horizon rings at bottom of cinema
+        Raylib.DrawLineEx(new Vector2(scX, scY + scH - 42), new Vector2(scX + scW, scY + scH - 42), 1f, Palette.WithAlpha(Palette.MarqueeAmber, 38));
+        Raylib.DrawLineEx(new Vector2(scX, scY + scH - 22), new Vector2(scX + scW, scY + scH - 22), 1f, Palette.WithAlpha(Palette.PhosphorMint, 32));
 
-        Rectangle creditBox = new(240, 434, 800, 92);
-        DrawHelpers.DrawPanel(creditBox, Palette.AnodizedSteel, Palette.PhosphorMint, 0.14f, 1.6f);
-        DrawHelpers.DrawCenteredText(assets.DisplayFont, "ARIANA MISCHA FADHILA", 640, 446, 34, 1.8f, Palette.PhosphorMint);
-        DrawHelpers.DrawCenteredText(assets.BodyBoldFont, "SYUBADUBIN STUDIOS", 640, 484, 18, 1.5f, Palette.WarmIvory);
-        DrawHelpers.DrawCenteredText(assets.BodyFont, Localization.T("app.credit.full"), 640, 506, 14, 0.4f, Palette.MutedSlate);
+        // Render Scrolling Credits Script
+        float centerX = scX + scW * 0.5f;
+        float cursorY = scY + scH - 18f - _creditsScrollY;
 
-        DrawHelpers.DrawCenteredText(assets.MonoFont,
-            "100 Built-in Games · Modding SDK · 8 Blender 3D Models · 9 Rodin 2D Arts · 5 Shader Packs · Live Services + SignalR",
-            640, 558, 13.5f, 0.3f, Palette.ElectricCobalt);
-        DrawHelpers.DrawCenteredText(assets.MonoFont, "Multi-Platform Release v4.0 Complete (Windows · Linux/Steam Deck · macOS · Mobile/Handheld Ready)", 640, 586, 13.5f, 0.4f, Palette.MutedSlate);
-        DrawHelpers.DrawCenteredText(assets.MonoFont, Localization.T("cred.back"), 640, 682, 15, 0.8f, Palette.WarmIvory);
+        for (int i = 0; i < CreditScript.Length; i++)
+        {
+            var line = CreditScript[i];
+            float lh = GetCreditLineHeight(line.Kind);
+            if (cursorY + lh >= scY - 24f && cursorY <= scY + scH + 24f)
+            {
+                string txt = Localization.Pick(line.En, line.Id);
+                switch (line.Kind)
+                {
+                    case CreditLineKind.Title:
+                        DrawHelpers.DrawCenteredText(assets.DisplayFont, txt, centerX, cursorY + 4f, 46f, 2.4f, Palette.MarqueeAmber);
+                        break;
+
+                    case CreditLineKind.Section:
+                        DrawHelpers.DrawCenteredText(assets.DisplayFont, txt, centerX, cursorY + 10f, 26f, 1.8f, Palette.PhosphorMint);
+                        Raylib.DrawLineEx(new Vector2(centerX - 130f, cursorY + 38f), new Vector2(centerX + 130f, cursorY + 38f), 1.4f, Palette.WithAlpha(Palette.PhosphorMint, 120));
+                        break;
+
+                    case CreditLineKind.Spotlight:
+                        float pulse = 0.65f + 0.35f * MathF.Sin(appTime * 4.5f);
+                        Rectangle spBox = new(centerX - 245f, cursorY + 8f, 490f, 60f);
+                        DrawHelpers.DrawPanel(spBox, Palette.WithAlpha(Palette.PanelElevated, 220),
+                            Palette.Lerp(Palette.MarqueeAmber, Palette.PhosphorMint, pulse), 0.16f, 2.2f);
+                        DrawHelpers.DrawCenteredText(assets.DisplayFont, $"*  {txt}  *", centerX, cursorY + 20f, 36f, 2f, Palette.MarqueeAmber);
+                        break;
+
+                    case CreditLineKind.Role:
+                        DrawHelpers.DrawCenteredText(assets.MonoFont, txt, centerX, cursorY + 6f, 13.5f, 0.9f, Palette.ElectricCobalt);
+                        break;
+
+                    case CreditLineKind.Name:
+                        DrawHelpers.DrawCenteredText(assets.BodyBoldFont, txt, centerX, cursorY + 4f, 19f, 0.5f, Palette.WarmIvory);
+                        break;
+
+                    case CreditLineKind.Detail:
+                        DrawHelpers.DrawCenteredText(assets.BodyFont, txt, centerX, cursorY + 4f, 14.5f, 0.35f, Palette.MutedSlate);
+                        break;
+
+                    case CreditLineKind.Divider:
+                        Raylib.DrawLineEx(new Vector2(centerX - 180f, cursorY + 15f), new Vector2(centerX - 16f, cursorY + 15f), 1f, Palette.HairlineBorder);
+                        Raylib.DrawCircle((int)centerX, (int)(cursorY + 15f), 3.5f, Palette.MarqueeAmber);
+                        Raylib.DrawLineEx(new Vector2(centerX + 16f, cursorY + 15f), new Vector2(centerX + 180f, cursorY + 15f), 1f, Palette.HairlineBorder);
+                        break;
+
+                    case CreditLineKind.Finale:
+                        Color finCol = Palette.Lerp(Palette.MarqueeAmber, Palette.PhosphorMint, 0.5f + 0.5f * MathF.Sin(appTime * 5f));
+                        DrawHelpers.DrawCenteredText(assets.DisplayFont, txt, centerX, cursorY + 8f, 40f, 2.2f, finCol);
+                        break;
+                }
+            }
+            cursorY += lh;
+        }
+
+        // Top & bottom cinema vignette masks for smooth fade-in / fade-out
+        Raylib.DrawRectangleGradientV(scX, scY, scW, 56, Palette.CabinetVoid, Palette.WithAlpha(Palette.CabinetVoid, 0));
+        Raylib.DrawRectangleGradientV(scX, scY + scH - 56, scW, 56, Palette.WithAlpha(Palette.CabinetVoid, 0), Palette.CabinetVoid);
+
+        Raylib.EndScissorMode();
+
+        // Top Cinema Overlay Badges + Right Progress Bar
+        DrawHelpers.DrawBadge(new Vector2(506, 98), "CINEMATIC CREDITS REEL", assets.MonoFont,
+            Palette.WithAlpha(Palette.CabinetIndigo, 225), Palette.MarqueeAmber, 11.5f);
+
+        string speedTag = _creditsSpeedMult < 0f ? "<< REWIND 2.6x"
+                        : _creditsSpeedMult > 1.5f ? ">> FAST 3.2x"
+                        : _creditsPaused ? "|| PAUSED"
+                        : "> AUTO 1.0x";
+        Color speedCol = _creditsPaused ? Palette.CandyRed : (_creditsSpeedMult > 1.5f ? Palette.MarqueeAmber : Palette.PhosphorMint);
+        DrawHelpers.DrawBadge(new Vector2(1086, 98), speedTag, assets.MonoFont,
+            Palette.WithAlpha(Palette.CabinetIndigo, 230), speedCol, 11.5f);
+
+        float totalMax = ComputeCreditsTotalHeight() + 560f;
+        float progress = Math.Clamp(_creditsScrollY / MathF.Max(1f, totalMax), 0f, 1f);
+        Raylib.DrawRectangleRounded(new Rectangle(1231, 134, 5, 504), 0.5f, 4, Palette.AnodizedSteel);
+        Raylib.DrawRectangleRounded(new Rectangle(1231, 134 + progress * 452f, 5, 52), 0.5f, 4, Palette.MarqueeAmber);
+
+        // Bottom Controls Bar
+        DrawHelpers.DrawCenteredText(assets.MonoFont, Localization.T("cred.footer"), 640, 678, 13.5f, 0.5f, Palette.WarmIvory);
+    }
+
+    private static void DrawAboutSpecTile(AssetManager assets, Rectangle r, string k, string val, string sub, Color col)
+    {
+        DrawHelpers.DrawPanel(r, Palette.AnodizedSteel, Palette.HairlineBorder, 0.14f, 1.1f);
+        Raylib.DrawTextEx(assets.MonoFont, k, new Vector2(r.X + 12, r.Y + 9), 11f, 0.5f, Palette.MutedSlate);
+        Raylib.DrawTextEx(assets.DisplayFont, val, new Vector2(r.X + 12, r.Y + 25), 25f, 0.8f, col);
+        Raylib.DrawTextEx(assets.BodyFont, sub, new Vector2(r.X + 12, r.Y + 53), 12.2f, 0.25f, Palette.WarmIvory);
+    }
+
+    private static void DrawWrappedAboutText(Font font, string text, Rectangle bounds, float size, Color color)
+    {
+        float y = bounds.Y;
+        string[] words = text.Split(' ');
+        string line = string.Empty;
+        for (int i = 0; i < words.Length; i++)
+        {
+            string probe = line.Length == 0 ? words[i] : $"{line} {words[i]}";
+            if (Raylib.MeasureTextEx(font, probe, size, 0.35f).X > bounds.Width && line.Length > 0)
+            {
+                Raylib.DrawTextEx(font, line, new Vector2(bounds.X, y), size, 0.35f, color);
+                y += size + 4f;
+                if (y + size > bounds.Y + bounds.Height + 6f) return;
+                line = words[i];
+            }
+            else line = probe;
+        }
+        if (line.Length > 0)
+            Raylib.DrawTextEx(font, line, new Vector2(bounds.X, y), size, 0.35f, color);
     }
 
     private static void DrawScreenHeader(AssetManager assets, string title, Color accent)

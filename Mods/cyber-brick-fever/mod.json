@@ -1,0 +1,15 @@
+{
+  "id": "mod-cyber-brick-fever",
+  "title": "Cyber Brick Fever",
+  "author": "Syubadubin Mod Workshop",
+  "version": "2.0.0",
+  "subtitleEn": "Official Mod · Hyper Brick Breaker 2P",
+  "subtitleId": "Mod Resmi · Pemecah Blok Hiper 2P",
+  "descriptionEn": "High-speed neon brick demolition mod showcasing the Modding SDK brick template with 2P shared-paddle action.",
+  "descriptionId": "Mod penghancur blok neon kecepatan tinggi menggunakan template brick Modding SDK dengan aksi ko-op 2P.",
+  "baseTemplate": "brick",
+  "accentHex": "#4A9EFF",
+  "bossName": "PRISM WALL",
+  "supportsTwoPlayer": true,
+  "speedMultiplier": 1.18
+}

@@ -100,14 +100,91 @@ public sealed class EngineAndRuntimeTests
     public void ModLoader_DiscoversAndParsesCommunityModCartridges()
     {
         var manifests = ModLoader.DiscoverManifests();
-        Assert.True(manifests.Count >= 2, $"Expected >= 2 bundled example mods, found {manifests.Count}");
+        Assert.True(manifests.Count >= 5, $"Expected >= 5 bundled official mods, found {manifests.Count}");
         Assert.Contains(manifests, m => m.Id == "mod-hyper-swarm");
         Assert.Contains(manifests, m => m.Id == "mod-midnight-outrun");
+        Assert.Contains(manifests, m => m.Id == "mod-cyber-brick-fever");
+        Assert.Contains(manifests, m => m.Id == "mod-graviton-zenith");
+        Assert.Contains(manifests, m => m.Id == "mod-neon-precinct-zero");
+
+        foreach (var m in manifests)
+            Assert.True(ModLoader.ValidateManifest(m, out _), $"Manifest {m.Id} failed validation");
+
+        var invalid = new ModCartridgeManifest { Id = "", Title = "Bad", BaseTemplate = "unknown" };
+        Assert.False(ModLoader.ValidateManifest(invalid, out string err));
+        Assert.False(string.IsNullOrWhiteSpace(err));
 
         Color parsed = ModLoader.ParseHex("#FFB52E", Color.White);
         Assert.Equal(255, parsed.R);
         Assert.Equal(181, parsed.G);
         Assert.Equal(46, parsed.B);
+    }
+
+    [Fact]
+    public void RollbackNetcode_PredictsDetectsMispredictionAndReplaysDeterministically()
+    {
+        // 1. NetInputPacket quantization & round-trip fidelity
+        var p1In = new PlayerInputState
+        {
+            Move = new Vector2(0.75f, -0.50f),
+            FireHeld = true,
+            DashPressed = true,
+            UltimatePressed = true
+        };
+        var pkt = NetInputPacket.FromInput(frame: 12, p1In, checksum: 0xABCDu);
+        var decoded = pkt.ToPlayerInput();
+        Assert.Equal(12u, pkt.Frame);
+        Assert.Equal(0.75f, decoded.Move.X, 2);
+        Assert.Equal(-0.50f, decoded.Move.Y, 2);
+        Assert.True(decoded.FireHeld);
+        Assert.True(decoded.DashPressed);
+        Assert.True(decoded.UltimatePressed);
+
+        // 2. RollbackNetcodeSession prediction -> late remote packet -> misprediction detection -> deterministic replay
+        var net = new RollbackNetcodeSession();
+        net.Start("SYB-TEST", inputDelayFrames: 2, loopback: false);
+        Assert.True(net.IsActive);
+
+        // Confirm frame 0 with neutral input
+        net.ReceiveRemotePacket(new NetInputPacket { Frame = 0, MoveX = 0, MoveY = 0, ButtonMask = 0 });
+
+        // Advance frames 0..4 (frames 1..4 predict remote as neutral)
+        for (int f = 0; f < 5; f++)
+            net.AdvanceFrame(p1In, out _, (uint)(f * 100));
+
+        Assert.Equal(5u, net.CurrentFrame);
+        Assert.Equal(0, net.TotalRollbacks);
+        Assert.False(net.PendingRollback);
+
+        // Late remote packet arrives for frame 2 with an unexpected attack + right movement -> triggers rollback!
+        net.ReceiveRemotePacket(new NetInputPacket
+        {
+            Frame = 2,
+            MoveX = 100,
+            MoveY = 0,
+            ButtonMask = NetInputPacket.BtnFire | NetInputPacket.BtnFirePressed
+        });
+
+        Assert.True(net.PendingRollback);
+        Assert.Equal(2u, net.RollbackTargetFrame);
+        Assert.Equal(1, net.TotalRollbacks);
+        Assert.Equal(3, net.MaxRollbackDepth);
+
+        var replayedFrames = new List<uint>();
+        int replayed = net.ConsumeRollback((frame, _, remote) =>
+        {
+            replayedFrames.Add(frame);
+            if (frame == 2) Assert.True(remote.FireHeld);
+        });
+        Assert.Equal(3, replayed);
+        Assert.Equal(new uint[] { 2, 3, 4 }, replayedFrames);
+        Assert.False(net.PendingRollback);
+
+        var telem = net.GetTelemetry();
+        Assert.Equal("SYB-TEST", telem.RoomCode);
+        Assert.Equal(1, telem.TotalRollbacks);
+        net.Stop();
+        Assert.False(net.IsActive);
     }
 
     [Fact]
@@ -168,7 +245,7 @@ public sealed class EngineAndRuntimeTests
         Assert.Equal(30, builtIn.Count(g => g.Is3D));
 
         var allWithMods = GameCatalog.CreateAll(includeMods: true);
-        Assert.True(allWithMods.Count >= 102);
+        Assert.True(allWithMods.Count >= 105, $"Expected >= 105 total games (100 built-in + 5 official mods), found {allWithMods.Count}");
 
         // Instantiate and run deterministic Start + Update steps across EVERY SINGLE ONE of the 102+ games!
         string tempProfile = Path.Combine(Path.GetTempPath(), $"gm_sim100_{Guid.NewGuid():N}.json");

@@ -4,13 +4,14 @@
 [Setup]
 AppId={{8C9E5A14-4F2B-4E91-9A3C-7D1F6E20B511}
 AppName=Game Machine — Ultimate Arcade Reborn Collection
-AppVersion=1.0.0
+AppVersion=2.0.0
 AppPublisher=Syubadubin Studios (Ariana Mischa Fadhila)
 AppPublisherURL=https://github.com/SyubadubinStudios/GameMachine
 DefaultDirName={autopf}\Syubadubin Studios\Game Machine
 DefaultGroupName=Game Machine
 OutputDir=..\release-artifacts
-OutputBaseFilename=GameMachine-v1.0.0-win-x64-Setup
+OutputBaseFilename=GameMachine-v2.0.0-win-x64-Setup
+SetupIconFile=..\Assets\app_icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible

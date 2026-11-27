@@ -1,6 +1,6 @@
 # Technical Architecture, Live Services & Modding SDK Guide
 
-> **Game Machine — Complete Edition v4.0 (100 Games + Mods + 3D Blender + Live Services)**  
+> **Game Machine — Release v2.0.0 (100 Games + 5 Mods + GGPO Rollback Netplay + 12 Blender 3D Models)**  
 > **Created by Ariana Mischa Fadhila — Syubadubin Studios**  
 > 🌐 **English** | [Bahasa Indonesia](../id/arsitektur.md)
 
@@ -40,8 +40,9 @@
 - **Fixed-Timestep 120 Hz Simulation** (`1/120s` step clamped cleanly against spiral-of-death) for consistent gameplay across 60/120/144 Hz screens.
 - **Zero-Allocation Hot-Loop Pooling**: `ParticleSystem` (`Particle[2048]`, `Shockwave[64]`, `LightningBolt[32]`, `FloatingPopup[64]`) and every game engine use fixed value-type `struct[]` pools and `stackalloc` buffers.
 - **5 Community Shader Packs (`Assets/Shaders/postprocess.fs`)**: `Candy HDR Bloom`, `Arcade CRT Phosphor`, `Neon Synthwave`, `Emerald Matrix`, and `Pocket Amber CRT`.
-- **Three-Point 3D Lighting Shader (`Assets/Shaders/lit3d.vs` & `lit3d.fs`)**: Applied automatically to all **8 Blender MCP `.glb` models** (`arcade_cabinet`, `supercar_retro`, `gt_racer`, `fighter_cyber`, `mech_drone`, `rally_4x4`, `starfighter_3d`, `trophy_cup`).
-- **9 Rodin MCP (GPT Image Flare) Artworks**: `hub_hero`, `cat_classic`, `cat_brawler`, `cat_fighting`, `cat_rungun`, `cat_racing`, `cat_lightgun`, `cat_tournaments`, `cat_mods`.
+- **Three-Point 3D Lighting Shader (`Assets/Shaders/lit3d.vs` & `lit3d.fs`)**: Applied automatically to all **12 Blender MCP `.glb` models** (`arcade_cabinet`, `supercar_retro`, `gt_racer`, `fighter_cyber`, `mech_drone`, `rally_4x4`, `starfighter_3d`, `trophy_cup`, `cyber_samurai`, `boss_dreadnought`, `mecha_rex`, `arcade_coin_emblem`).
+- **15 Rodin MCP (GPT Image Flare) Artworks + Official App Icon**: `hub_hero`, 6 category banners, `cat_tournaments`, `cat_mods`, 5 bespoke flagship covers (`art_neon_muncher`, `art_canyon_rally`, `art_afterburn_strike`, `art_prism_pyramid`, `art_dino_strikers`), plus `app_icon.png` / `Assets/app_icon.ico`.
+- **GGPO-Style 120Hz Rollback Netcode (`GameMachine.Engine/RollbackNetcode.cs`)**: Uses compact 12-byte quantized `NetInputPacket` structs, pre-allocated 128-frame ring buffers, configurable input delay (`0–4f`), input prediction, misprediction detection, deterministic replay hooks (`ConsumeRollback`), and SignalR `SendInputFrame` / `RequestSyncPing` frame relay.
 
 ---
 

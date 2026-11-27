@@ -11,6 +11,7 @@ public enum HubActionType
     None,
     LaunchGame,
     StartPartyMode,
+    OpenNetplay,
     OpenSkinsStore,
     OpenOptions,
     OpenLeaderboards,
@@ -155,6 +156,7 @@ public sealed class HubRenderer
         if (Raylib.IsKeyPressed(KeyboardKey.E)) return new HubAction(HubActionType.OpenTournaments);
         if (Raylib.IsKeyPressed(KeyboardKey.T)) return new HubAction(HubActionType.OpenAchievements);
         if (Raylib.IsKeyPressed(KeyboardKey.C)) return new HubAction(HubActionType.OpenCredits);
+        if (Raylib.IsKeyPressed(KeyboardKey.N)) return new HubAction(HubActionType.OpenNetplay);
         if (Raylib.IsKeyPressed(KeyboardKey.S) && !Raylib.IsKeyDown(KeyboardKey.LeftControl) && inp.P1.DownPressed == false) { }
         if (Raylib.IsKeyPressed(KeyboardKey.F3)) return new HubAction(HubActionType.OpenSkinsStore);
         if (Raylib.IsKeyPressed(KeyboardKey.P)) return new HubAction(HubActionType.StartPartyMode, null, _twoPlayerToggle);
@@ -227,9 +229,10 @@ public sealed class HubRenderer
             if (Raylib.CheckCollisionPointRec(m, GetTopToolRect(3))) return new HubAction(HubActionType.OpenSkinsStore);
             if (Raylib.CheckCollisionPointRec(m, GetTopToolRect(4))) return new HubAction(HubActionType.OpenCredits);
 
-            // Search pill & Party Mode pill inside hero banner
+            // Search pill, Party Mode pill & Rollback Netplay pill inside hero banner
             if (Raylib.CheckCollisionPointRec(m, new Rectangle(355, 142, 195, 26))) { _searchActive = !_searchActive; return default; }
-            if (Raylib.CheckCollisionPointRec(m, new Rectangle(465, 84, 140, 28))) return new HubAction(HubActionType.StartPartyMode, null, _twoPlayerToggle);
+            if (Raylib.CheckCollisionPointRec(m, new Rectangle(465, 84, 140, 26))) return new HubAction(HubActionType.StartPartyMode, null, _twoPlayerToggle);
+            if (Raylib.CheckCollisionPointRec(m, new Rectangle(465, 113, 185, 24))) return new HubAction(HubActionType.OpenNetplay);
 
             int startIdx = _scrollRow * cols;
             for (int slot = 0; slot < perPage; slot++)
@@ -278,15 +281,21 @@ public sealed class HubRenderer
         Raylib.DrawRectangleGradientV(0, 0, target.Texture.Width, target.Texture.Height,
             Palette.CabinetIndigo, Palette.WithAlpha(accent, 48));
 
-        bool isVehicle = modelKey is "supercar_retro" or "gt_racer" or "rally_4x4" or "starfighter_3d";
+        bool isVehicle = modelKey is "supercar_retro" or "gt_racer" or "rally_4x4" or "starfighter_3d" or "boss_dreadnought" or "mecha_rex";
+        bool isSamurai = modelKey == "cyber_samurai";
+        bool isCoin = modelKey == "arcade_coin_emblem";
         var cam = new Camera3D
         {
             Position = modelKey == "arcade_cabinet" ? new Vector3(0f, 1.55f, 3.25f)
-                     : (isVehicle ? new Vector3(0f, 2.40f, 5.55f)
-                     : new Vector3(0f, 1.65f, 3.55f)),
+                     : isVehicle ? new Vector3(0f, 2.40f, 5.55f)
+                     : isSamurai ? new Vector3(0f, 1.85f, 4.25f)
+                     : isCoin ? new Vector3(0f, 1.15f, 3.15f)
+                     : new Vector3(0f, 1.65f, 3.55f),
             Target = modelKey == "arcade_cabinet" ? new Vector3(0f, 0.95f, 0f)
-                   : (isVehicle ? new Vector3(0f, 0.65f, 0f)
-                   : new Vector3(0f, 0.95f, 0f)),
+                   : isVehicle ? new Vector3(0f, 0.65f, 0f)
+                   : isSamurai ? new Vector3(0f, 1.10f, 0f)
+                   : isCoin ? new Vector3(0f, 1.02f, 0f)
+                   : new Vector3(0f, 0.95f, 0f),
             Up = Vector3.UnitY,
             FovY = 38f,
             Projection = CameraProjection.Perspective
@@ -303,7 +312,7 @@ public sealed class HubRenderer
         if (ctx.Assets.TryGetModel(modelKey, out Model mdl))
         {
             float sc = isVehicle ? 0.88f : 1.0f;
-            Raylib.DrawModelEx(mdl, new Vector3(0, floatY, 0), Vector3.UnitY, _turntableAngle, Vector3.One * sc, Color.White);
+            Raylib.DrawModelEx(mdl, new Vector3(0, floatY, 0), Vector3.UnitY, (appTime * 36f) % 360f, Vector3.One * sc, Color.White);
         }
         else
         {
@@ -356,7 +365,7 @@ public sealed class HubRenderer
         DrawHelpers.DrawCenteredText(assets.MonoFont, Localization.Current == AppLanguage.Indonesian ? "ID" : "EN",
             langR.X + langR.Width * 0.5f, langR.Y + 8, 14, 0.5f, Palette.PhosphorMint);
 
-        string[] toolLabels = { "OPT", "TOP", "EVT", "SKIN", "INFO" };
+        string[] toolLabels = { "OPT", "TOP", "EVT", "SKIN", "ABOUT" };
         for (int t = 0; t < toolLabels.Length; t++)
         {
             Rectangle r = GetTopToolRect(t);
@@ -383,10 +392,12 @@ public sealed class HubRenderer
 
         int page = (_selectedIdx / perPage) + 1;
         int totalPages = Math.Max(1, (_filtered.Count + perPage - 1) / perPage);
-        // Party Mode CTA pill + Tokens badge
-        DrawHelpers.DrawBadge(new Vector2(465, 86), "[P] PARTY GAUNTLET", assets.MonoFont, Palette.CandyRed, Palette.WarmIvory, 12f);
-        DrawHelpers.DrawBadge(new Vector2(616, 86), $"{Localization.T("hub.coins")}: {ctx.Profile.Data.Tokens}",
+        // Party Mode CTA pill, Rollback Netplay CTA pill & Tokens badge
+        DrawHelpers.DrawBadge(new Vector2(465, 84), "[P] PARTY GAUNTLET", assets.MonoFont, Palette.CandyRed, Palette.WarmIvory, 12f);
+        DrawHelpers.DrawBadge(new Vector2(616, 84), $"{Localization.T("hub.coins")}: {ctx.Profile.Data.Tokens}",
             assets.MonoFont, Palette.WithAlpha(Palette.CabinetVoid, 215), skin.PrimaryAccent, 13.5f);
+        DrawHelpers.DrawBadge(new Vector2(465, 113), "[N] ROLLBACK NETPLAY", assets.MonoFont,
+            Palette.WithAlpha(Palette.PhosphorMint, 48), Palette.PhosphorMint, 11.5f);
 
         // Live Search pill inside Hero bar
         Rectangle searchR = new(355, 142, 195, 26);

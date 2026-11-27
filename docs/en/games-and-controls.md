@@ -1,6 +1,6 @@
 # Complete 100-Game Catalog, Tournaments & Controls Guide
 
-> **Game Machine — Complete Edition v4.0**  
+> **Game Machine — Release v2.0.0 (100 Built-In Games + 5 Official Mods + Rollback Netplay)**  
 > **Created by Ariana Mischa Fadhila — Syubadubin Studios**  
 > 🌐 **English** | [Bahasa Indonesia](../id/panduan-game-dan-kontrol.md)
 
@@ -20,7 +20,7 @@ Game Machine defaults to **Keyboard & Mouse** and seamlessly supports **Gamepads
 | **Secondary / Cover & Reload** | `K` / `Right Click` | `X` / `Right Click` | `B` / `X` / `L2` | `Numpad .` / `/` |
 | **Dash / Turbo / Barrel Roll** | `Left Shift` / `L` | `Left Shift` / `C` | `L1` / `R1` | `Right Shift` |
 | **Ultimate Skill (100% Meter)** | `E` / `Q` / `Middle Click` | `E` / `Q` / `V` | `Y` | `Numpad Enter` |
-| **Hub Navigation** | `Arrows/WASD` · `PgUp/PgDn` Page · `TAB` Category · `O` Options · `E` Tournaments · `L` Scores · `T` Trophies · `C` Credits · `F2` EN/ID · `F12` Screenshot | — | D-Pad · `L1/R1` Category · `A` Play | — |
+| **Hub Navigation** | `Arrows/WASD` · `[/]` Search · `[N]` Rollback Netplay · `[P]` Party · `[F]` Fav · `[F3]` Skins · `PgUp/PgDn` · `TAB` Category · `O` Options · `E` Tournaments · `L` Scores · `T` Trophies · `C` About & Scrolling Credits · `F2` EN/ID · `F12` Screenshot | — | D-Pad · `L1/R1` Category · `A` Play | — |
 
 ---
 
@@ -78,10 +78,16 @@ Press **`E`** (or click **`EVT`** in the top rail) to enter the **Season 01: Neo
 
 ![Afterburn Strike 3D](../screenshots/11-game-afterburn-strike-3d.png)
 
-### Community Mods (`Mods/` Tab)
-Bundled official examples: `Syubadubin Hyper Swarm` (2P 360° Arena) & `Midnight Autobahn 3D` (3D GT Highway).
+### Community Mods (`Mods/` Tab — 5 Official Bundled Mods)
+All 5 Modding SDK templates are showcased out of the box: `Syubadubin Hyper Swarm` (`twinstick`), `Midnight Autobahn 3D` (`racer3d`), `Cyber Brick Fever` (`brick`), `Graviton Zenith DX` (`shmup`), and `Neon Precinct Zero 3D` (`lightgun3d`).
 
 ![Community Mods Tab](../screenshots/13-mods-workshop.png)
+
+### Online Rollback Netplay (`[N]`) & About / Scrolling Credits (`[C]`)
+Press **`N`** to configure GGPO Rollback input delay (`0–4f`), toggle Live SignalR / Loopback Sim, and jump into featured 2P Rollback arenas (including 3D Cyber Samurai in *Cyber Dojo 3D*). Press **`C`** (or click **`ABOUT`**) for the **About & Cinematic Scrolling Credits** theater with `[SPACE/DOWN]` 3.2× fast-forward, `[UP]` rewind, `[P]` pause, and `[R]` restart.
+
+![Online Rollback Netplay Lobby](../screenshots/16-netplay-rollback-lobby.png)
+![About & Scrolling Credits](../screenshots/18-about-scrolling-credits.png)
 
 ---
 

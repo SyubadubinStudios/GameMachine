@@ -11,6 +11,7 @@ public enum AppScreen
 {
     Hub,
     Playing,
+    Netplay,
     Options,
     Skins,
     Leaderboards,
@@ -80,7 +81,7 @@ public sealed class LauncherApp : IDisposable
     {
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.Msaa4xHint);
         Raylib.InitWindow(InputManager.VirtualWidth, InputManager.VirtualHeight,
-            "Game Machine — 100 Arcade Legends Complete Edition | Syubadubin Studios");
+            "Game Machine v2.0 — 100+ Arcade Legends & Rollback Netplay | Syubadubin Studios");
         Raylib.SetExitKey(KeyboardKey.Null);
         Raylib.SetTargetFPS(_settings.TargetFps);
 
@@ -140,6 +141,22 @@ public sealed class LauncherApp : IDisposable
                 UpdateGameplay(rawDt);
                 break;
 
+            case AppScreen.Netplay:
+                if (_menuScreens.UpdateNetplayLobby(_ctx, out string? netGameId, out int netDelay, out bool forceLoopback))
+                {
+                    if (!string.IsNullOrEmpty(netGameId))
+                    {
+                        var desc = _catalog.FirstOrDefault(g => g.Id.Equals(netGameId, StringComparison.OrdinalIgnoreCase));
+                        if (desc is not null)
+                        {
+                            StartRollbackNetplay(desc, netDelay, forceLoopback);
+                            break;
+                        }
+                    }
+                    _screen = AppScreen.Hub;
+                }
+                break;
+
             case AppScreen.Options:
                 if (_menuScreens.UpdateOptions(_ctx, _settings, _audio, out bool saved))
                 {
@@ -172,12 +189,16 @@ public sealed class LauncherApp : IDisposable
                 break;
 
             case AppScreen.Achievements:
-            case AppScreen.Credits:
                 if (_input.BackPressed || _input.ConfirmPressed || _input.MouseRightPressed)
                 {
                     _audio.PlaySfx(SfxId.UiBack);
                     _screen = AppScreen.Hub;
                 }
+                break;
+
+            case AppScreen.Credits:
+                if (_menuScreens.UpdateCredits(_ctx, rawDt))
+                    _screen = AppScreen.Hub;
                 break;
         }
     }
@@ -200,6 +221,10 @@ public sealed class LauncherApp : IDisposable
                 _audio.PlaySfx(SfxId.UiConfirm);
                 _screen = AppScreen.Skins;
                 break;
+            case HubActionType.OpenNetplay:
+                _audio.PlaySfx(SfxId.UiConfirm);
+                _screen = AppScreen.Netplay;
+                break;
             case HubActionType.OpenOptions:
                 _audio.PlaySfx(SfxId.UiConfirm);
                 _screen = AppScreen.Options;
@@ -218,6 +243,7 @@ public sealed class LauncherApp : IDisposable
                 break;
             case HubActionType.OpenCredits:
                 _audio.PlaySfx(SfxId.UiConfirm);
+                _menuScreens.ResetCreditsScroll();
                 _screen = AppScreen.Credits;
                 break;
             case HubActionType.ToggleLanguage:
@@ -229,6 +255,23 @@ public sealed class LauncherApp : IDisposable
                 _shouldExit = true;
                 break;
         }
+    }
+
+    private void StartRollbackNetplay(GameDescriptor desc, int inputDelay, bool forceLoopback)
+    {
+        _party.Cancel();
+        if (forceLoopback || !_liveService.IsSignalRConnected)
+        {
+            var tk = _liveService.StartNetplayLocal(desc.Id, inputDelay);
+            ShowToast($"ROLLBACK NETPLAY (SIM) · {tk.RoomCode} · {inputDelay}f DELAY");
+        }
+        else
+        {
+            var tk = _liveService.StartNetplayLocal(desc.Id, inputDelay);
+            _ = _liveService.StartNetplayAsync(desc.Id, _settings.PlayerName, loopbackFallback: false, inputDelayFrames: inputDelay);
+            ShowToast($"ROLLBACK NETPLAY LIVE · {tk.RoomCode} · {inputDelay}f DELAY");
+        }
+        LaunchGame(desc, twoPlayer: true);
     }
 
     private void LaunchGame(GameDescriptor desc, bool twoPlayer)
@@ -301,6 +344,12 @@ public sealed class LauncherApp : IDisposable
         _accumulator = MathF.Min(_accumulator + scaledDt, 0.08f);
         while (_accumulator >= FixedStep)
         {
+            if (_liveService.Netplay.IsActive)
+            {
+                _liveService.TickNetplayFrame(_input.P1, out var remoteP2, (uint)_ctx.Score);
+                _input.ApplyRemotePlayer2Input(remoteP2);
+                _liveService.Netplay.ConsumeRollback((_, _, _) => { });
+            }
             _ctx.TickSession(FixedStep);
             _activeGame.Update(_ctx, FixedStep);
             _particles.Update(FixedStep);
@@ -310,6 +359,7 @@ public sealed class LauncherApp : IDisposable
 
     private void ReturnToHub()
     {
+        _liveService.StopNetplay();
         _activeGame = null;
         _isPaused = false;
         _screen = AppScreen.Hub;
@@ -321,10 +371,14 @@ public sealed class LauncherApp : IDisposable
     {
         if (_screen == AppScreen.Hub)
             _hubRenderer.Render3DPreviewTexture(_ctx, _catalog, _preview3DTarget, _appTime);
+        else if (_screen == AppScreen.Netplay)
+            _hubRenderer.Render3DPreviewTexture(_ctx, _catalog, _preview3DTarget, _appTime, _menuScreens.SelectedNetplayModel(_catalog), Palette.PhosphorMint);
         else if (_screen == AppScreen.Tournaments)
             _hubRenderer.Render3DPreviewTexture(_ctx, _catalog, _preview3DTarget, _appTime, "trophy_cup", Palette.MarqueeAmber);
         else if (_screen == AppScreen.Skins)
             _hubRenderer.Render3DPreviewTexture(_ctx, _catalog, _preview3DTarget, _appTime, "arcade_cabinet", _menuScreens.SelectedSkin.PrimaryAccent);
+        else if (_screen == AppScreen.Credits)
+            _hubRenderer.Render3DPreviewTexture(_ctx, _catalog, _preview3DTarget, _appTime, "arcade_coin_emblem", Palette.MarqueeAmber);
 
         Raylib.BeginTextureMode(_virtualCanvas);
         Raylib.ClearBackground(Palette.CabinetVoid);
@@ -359,6 +413,10 @@ public sealed class LauncherApp : IDisposable
                 _menuScreens.RenderOptions(_ctx, _settings, _appTime);
                 break;
 
+            case AppScreen.Netplay:
+                _menuScreens.RenderNetplayLobby(_ctx, _catalog, _preview3DTarget, _appTime);
+                break;
+
             case AppScreen.Skins:
                 _menuScreens.RenderSkinsStore(_ctx, _settings, _preview3DTarget, _appTime);
                 break;
@@ -376,7 +434,7 @@ public sealed class LauncherApp : IDisposable
                 break;
 
             case AppScreen.Credits:
-                _menuScreens.RenderCredits(_ctx, _appTime);
+                _menuScreens.RenderCredits(_ctx, _preview3DTarget, _appTime);
                 break;
         }
 
@@ -446,6 +504,11 @@ public sealed class LauncherApp : IDisposable
                 _appTime += 0.035f;
                 if (_screen == AppScreen.Playing && _activeGame is not null)
                 {
+                    if (_liveService.Netplay.IsActive)
+                    {
+                        _liveService.TickNetplayFrame(_input.P1, out var remoteP2, (uint)_ctx.Score);
+                        _input.ApplyRemotePlayer2Input(remoteP2);
+                    }
                     _ctx.TickSession(0.025f);
                     _activeGame.Update(_ctx, 0.025f);
                     _particles.Update(0.025f);
@@ -504,7 +567,24 @@ public sealed class LauncherApp : IDisposable
         _screen = AppScreen.Leaderboards;
         RenderAndSave("15-leaderboards-scoped.png", 10);
 
-        // 11. Bahasa Indonesia 100-Game Hub
+        // 11. NEW v2.0: Online Rollback Netplay Lobby (with Blender 3D Cyber Samurai!)
+        _screen = AppScreen.Netplay;
+        RenderAndSave("16-netplay-rollback-lobby.png", 18);
+
+        // 12. NEW v2.0: Live 3D Cyber Dojo (Blender cyber_samurai.glb) + Active Rollback Netplay HUD!
+        _liveService.StartNetplayLocal("cyber-dojo-3d", inputDelayFrames: 2, roomCodeOverride: "SYB-2026");
+        LaunchGame(_catalog.First(g => g.Id == "cyber-dojo-3d"), true);
+        _ctx.AddScore(4250, new Vector2(640, 260));
+        _ctx.UltimateCharge = 100f;
+        RenderAndSave("17-game-cyber-dojo-3d-netplay.png", 28);
+        _liveService.StopNetplay();
+
+        // 13. NEW v2.0: About & Cinematic Scrolling Credits (with live spinning 3D Golden Coin Emblem!)
+        _screen = AppScreen.Credits;
+        _menuScreens.ResetCreditsScroll(initialScroll: 455f);
+        RenderAndSave("18-about-scrolling-credits.png", 18);
+
+        // 14. Bahasa Indonesia 100-Game Hub
         _screen = AppScreen.Hub;
         _settings.Language = AppLanguage.Indonesian;
         Localization.Current = AppLanguage.Indonesian;

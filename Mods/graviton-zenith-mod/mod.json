@@ -1,0 +1,15 @@
+{
+  "id": "mod-graviton-zenith",
+  "title": "Graviton Zenith DX",
+  "author": "Ariana Mischa Fadhila",
+  "version": "2.0.0",
+  "subtitleEn": "Official Mod · Side-Scrolling Shmup",
+  "subtitleId": "Mod Resmi · Shmup Antariksa DX",
+  "descriptionEn": "Official horizontal space shooter mod featuring twin Option Pods and boosted squadron pace.",
+  "descriptionId": "Mod resmi tembak antariksa gulir samping dengan Option Pod kembar dan tempo skuadron cepat.",
+  "baseTemplate": "shmup",
+  "accentHex": "#A672FF",
+  "bossName": "ZENITH MOTHERSHIP",
+  "supportsTwoPlayer": true,
+  "speedMultiplier": 1.22
+}
