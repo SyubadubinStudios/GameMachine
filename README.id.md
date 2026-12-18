@@ -12,23 +12,29 @@
 
 ---
 
-## Unduh & Pasang Installer Mandiri (`v2.1.0` — Tanpa Instalasi .NET Terpisah)
+## Unduh & Pasang Installer Multi-Platform (`v2.2.0` — Termasuk Android APK & Google Play AAB)
 
-Unduh installer sesuai sistem operasi kamu dari **[GitHub Releases (`v2.1.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.1.0)** — runtime `.NET 10`, font, shader GLSL, **12 model 3D Blender**, **12 sprite karakter/musuh 2D HD transparan**, **15 artwork sampul 2D kustom**, Ikon Aplikasi resmi, serta **5 Mod komunitas resmi (total 105 game siap main)** sudah terpaket lengkap!
+Unduh installer sesuai perangkat kamu dari **[GitHub Releases (`v2.2.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.2.0)** — runtime `.NET 10`, font, shader GLSL 330 + OpenGL ES 3.0, **12 model 3D Blender**, **19 sprite 2D HD transparan**, **12 sprite sheet animasi keyframe `sprite-gen`**, **15 artwork sampul 2D**, Ikon Aplikasi resmi, serta **5 Mod komunitas resmi (total 105 game siap main)** sudah terpaket lengkap!
 
-| Platform | Target | Unduh Installer (`v2.1.0`) | Cara Pemasangan |
+| Platform | Target / ABI | Unduh Installer (`v2.2.0`) | Cara Pemasangan |
 | :--- | :---: | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.1.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-win-x64-installer.zip) | Ekstrak lalu klik ganda **`Install-GameMachine.cmd`** (membuat pintasan Start Menu & Desktop berikon resmi), atau jalankan langsung `GameMachine.exe` |
-| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.1.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.1.0-linux-x64-installer.tar.gz && ./install.sh` (membuat menu XDG berikon & perintah `gamemachine`) |
-| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.1.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-arm64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
-| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.1.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-x64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
-| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.1.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-win-x64.zip) | Server online opsional EF Core + Orleans + SignalR Rollback Relay (`GameMachine.Services.exe`) |
-| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.1.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-linux-x64.tar.gz) | Server Linux opsional atau jalankan via `docker compose up --build` |
-| **Verifikasi SHA-256** | Semua | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/SHA256SUMS.txt) | Pemeriksaan integritas berkas rilis |
+| **Android 7.0–16 (APK)** | `arm64-v8a` / `armeabi-v7a` / `x86_64` | [GameMachine-v2.2.0-android-universal.apk](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-android-universal.apk) | APK universal bertanda tangan 16 KB page-aligned (`scripts/build-android.ps1` / `scripts/deploy-android.ps1`) |
+| **Google Play Store (AAB)** | Bundle Universal | `release-artifacts/GameMachine-v2.2.0-android-playstore.aab` | Android App Bundle siap unggah + paket lengkap publikasi Play Store di [`store/google-play/`](store/google-play/README.md) |
+| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.2.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-win-x64-installer.zip) | Ekstrak lalu klik ganda **`Install-GameMachine.cmd`** (membuat pintasan Start Menu & Desktop berikon resmi), atau jalankan langsung `GameMachine.exe` |
+| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.2.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.2.0-linux-x64-installer.tar.gz && ./install.sh` (membuat menu XDG berikon & perintah `gamemachine`) |
+| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.2.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-osx-arm64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
+| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.2.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-osx-x64-installer.tar.gz) | Ekstrak lalu jalankan `./install.sh` untuk memasang **`Game Machine.app`** ke `~/Applications` |
+| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.2.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-services-win-x64.zip) | Server online opsional EF Core + Orleans + SignalR Rollback Relay (`GameMachine.Services.exe`) |
+| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.2.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-services-linux-x64.tar.gz) | Server Linux opsional atau jalankan via `docker compose up --build` |
+| **Verifikasi SHA-256** | Semua | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/SHA256SUMS.txt) | Pemeriksaan integritas berkas rilis |
 
 ---
 
-## Pembaruan Utama `v2.1.0` & `v2.0.0`
+## Pembaruan Utama `v2.2.0`
+
+- **Rilis Resmi Android & Paket Publikasi Google Play Store (`com.syubadubinstudios.gamemachine`)**: Host `.NET 10` Android `NativeActivity` (`src/GameMachine.Android`) dengan library native **Raylib 5.5 OpenGL ES 3.0** (`arm64-v8a`, `armeabi-v7a`, `x86_64`) **16 KB page-aligned**, **Kontroler Arcade Multi-Touch** (analog stick + `ATK`/`JUMP`/`DASH`/`ULT` + `|| PAUSE` + bidik sentuh Light Gun 3D + geser katalog), APK & Play Store AAB bertanda tangan (`scripts/build-android.ps1`), serta paket lengkap grafis, listing EN/ID, formulir Data Safety & IARC, 20 screenshot Phone/Tablet, dan halaman web Kebijakan Privasi/Ketentuan/Bantuan di [`store/google-play/`](store/google-play/README.md).
+- **Animasi Keyframe Multi-Frame dengan `sprite-gen`**: 12 sprite sheet multi-baris (`Assets/Sprites/Sheets/sheets_manifest.json`) memadukan strip aksi 4-frame Rodin GPT Image Flare (`sprite-gen slice-sheet`) dengan animasi napas idle halus (`sprite-gen breathe --mode smooth`).
+- **Remake Sprite Klasik 2D HD & Ikon Aplikasi**: Pembaruan 7 sprite klasik HD transparan via Rodin GPT Image Flare (`spr_chomper_open`, `spr_chomper_closed`, `spr_cyber_ghost`, `spr_starfighter`, `spr_alien_drone`, `spr_cyber_frog`, `spr_hover_car`, ditambah `spr_cyber_athlete` dan ikon adaptif kabinet emas baru).
 
 - **Peningkatan Total Sprite Karakter & Musuh 2D HD (`v2.1.0`)**: Seluruh **17 engine game 2D (70+ judul)** ditingkatkan dari *basic shape* menjadi **12 sprite HD transparan cel-shaded** (Trilinear Mipmaps) + engine animasi **`SpriteRenderer2D`** (pantulan jalan, lompat, lunge serang + tebasan sabit energi, perisai guard, bintang stun, serta pesawat tempur, hantu siber bergelombang, katak artikulasi & kelabang siber detail).
 
@@ -90,6 +96,15 @@ Unduh installer sesuai sistem operasi kamu dari **[GitHub Releases (`v2.1.0`)](h
 | Chrome Commando (Komando Taktis vs Cyber Troopers) | Bistro Blitz (Master Chef vs Chili Food-Bots) |
 | :---: | :---: |
 | ![Chrome Commando HD 2D](docs/screenshots/21-game-chrome-commando-hd2d.png) | ![Bistro Blitz HD 2D](docs/screenshots/22-game-bistro-blitz-hd2d.png) |
+
+### Kontroler Multi-Touch Android & Remake Sprite Klasik HD (`v2.2.0`)
+| Kontroler Multi-Touch Android (Metro Brawlers) | Kontroler Multi-Touch 3D (Sunset Horizon 3D) |
+| :---: | :---: |
+| ![Android Touch Metro Brawlers](docs/screenshots/25-android-touch-metro-brawlers.png) | ![Android Touch Sunset Horizon 3D](docs/screenshots/26-android-touch-sunset-horizon-3d.png) |
+
+| Star Vanguard (Remake Starfighter & Alien Drones HD) | Skyline Crossing (Remake Cyber-Frog & Hover Cars HD) |
+| :---: | :---: |
+| ![Star Vanguard HD](docs/screenshots/23-game-star-vanguard-hd.png) | ![Skyline Crossing HD](docs/screenshots/24-game-skyline-crossing-hd.png) |
 
 ---
 

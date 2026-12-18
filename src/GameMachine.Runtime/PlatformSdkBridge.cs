@@ -12,25 +12,34 @@ public sealed class PlatformSdkBridge
 {
     public string PlatformLabel { get; private set; }
     public bool IsSteamDeck { get; private set; }
+    public bool IsAndroid { get; private set; }
     public bool SteamInitialized { get; private set; }
     public string RichPresenceStatus { get; private set; } = "Browsing 100 Arcade Legends";
 
     public PlatformSdkBridge()
     {
-        IsSteamDeck = string.Equals(Environment.GetEnvironmentVariable("SteamDeck"), "1", StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(Environment.GetEnvironmentVariable("STEAM_DECK"), "1", StringComparison.OrdinalIgnoreCase);
+        IsAndroid = OperatingSystem.IsAndroid();
+        IsSteamDeck = !IsAndroid && (
+                      string.Equals(Environment.GetEnvironmentVariable("SteamDeck"), "1", StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(Environment.GetEnvironmentVariable("STEAM_DECK"), "1", StringComparison.OrdinalIgnoreCase));
 
-        string os = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "Windows"
+        string os = IsAndroid ? "Android"
+                  : RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "Windows"
                   : RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? (IsSteamDeck ? "SteamOS / Steam Deck" : "Linux")
                   : RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "macOS"
                   : "Cross-Platform";
 
         PlatformLabel = $"{os} ({RuntimeInformation.OSArchitecture})";
-        SteamInitialized = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SteamAppId"));
+        SteamInitialized = !IsAndroid && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SteamAppId"));
     }
 
     public void ApplyHandheldAutoDetect(GameSettings settings)
     {
+        if (IsAndroid)
+        {
+            settings.UiProfile = PlatformUiProfile.TouchOverlay;
+            return;
+        }
         if (IsSteamDeck && settings.UiProfile == PlatformUiProfile.Desktop)
         {
             settings.UiProfile = PlatformUiProfile.HandheldBigPicture;

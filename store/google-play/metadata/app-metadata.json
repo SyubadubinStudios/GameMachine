@@ -1,0 +1,43 @@
+{
+  "applicationId": "com.syubadubinstudios.gamemachine",
+  "appName": "Game Machine",
+  "developer": "Syubadubin Studios",
+  "creator": "Ariana Mischa Fadhila",
+  "versionName": "2.2.0",
+  "versionCode": 220,
+  "minSdkVersion": 24,
+  "targetSdkVersion": 36,
+  "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+  "pageSizeAlignment": "16KB",
+  "graphicsApi": "OpenGL ES 3.0",
+  "category": "GAME_ARCADE",
+  "tags": ["Arcade", "Action", "Retro", "Offline", "Single player"],
+  "pricing": {
+    "free": true,
+    "containsAds": false,
+    "inAppPurchases": false
+  },
+  "contentRating": {
+    "esrb": "Everyone (E) / E10+ Fantasy Violence",
+    "pegi": "PEGI 7",
+    "usk": "USK 6",
+    "iarc": "7+"
+  },
+  "urls": {
+    "website": "https://syubadubinstudios.github.io/GameMachine/",
+    "privacyPolicy": "https://syubadubinstudios.github.io/GameMachine/privacy-policy.html",
+    "termsOfService": "https://syubadubinstudios.github.io/GameMachine/terms-of-service.html",
+    "support": "https://syubadubinstudios.github.io/GameMachine/support.html",
+    "repository": "https://github.com/SyubadubinStudios/GameMachine"
+  },
+  "contactEmail": "support@syubadubinstudios.com",
+  "defaultLocale": "en-US",
+  "supportedLocales": ["en-US", "id"],
+  "assets": {
+    "icon512": "store/google-play/graphics/app-icon-512x512.png",
+    "adaptiveForeground1024": "store/google-play/graphics/adaptive-icon-foreground-1024.png",
+    "featureGraphic1024x500": "store/google-play/graphics/feature-graphic-1024x500.png",
+    "featureGraphicClean1024x500": "store/google-play/graphics/feature-graphic-clean-1024x500.png",
+    "screenshotsDir": "store/google-play/screenshots"
+  }
+}

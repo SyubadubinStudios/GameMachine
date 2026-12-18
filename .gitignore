@@ -432,4 +432,7 @@ saves/
 *.save.json
 *.db
 GptImageFlare_History.json
+*.keystore
+*.jks
+installer/android-keystore/
 

@@ -1,0 +1,229 @@
+{
+  "cellWidth": 256,
+  "cellHeight": 256,
+  "baselineY": 244,
+  "sheets": {
+    "spr_brawler_hero": {
+      "file": "Sprites/Sheets/sheet_spr_brawler_hero.png",
+      "cols": 4,
+      "rows": 3,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12.0,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_katana_hero": {
+      "file": "Sprites/Sheets/sheet_spr_katana_hero.png",
+      "cols": 4,
+      "rows": 3,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12.0,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_commando_hero": {
+      "file": "Sprites/Sheets/sheet_spr_commando_hero.png",
+      "cols": 4,
+      "rows": 3,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12.0,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_brawler_thug": {
+      "file": "Sprites/Sheets/sheet_spr_brawler_thug.png",
+      "cols": 4,
+      "rows": 3,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "attack": {
+          "row": 1,
+          "frames": 4,
+          "fps": 12.0,
+          "source": "rodin+sprite-gen:slice-sheet"
+        },
+        "run": {
+          "row": 2,
+          "frames": 4,
+          "fps": 8.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_chef_hero": {
+      "file": "Sprites/Sheets/sheet_spr_chef_hero.png",
+      "cols": 4,
+      "rows": 2,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_dungeon_hero": {
+      "file": "Sprites/Sheets/sheet_spr_dungeon_hero.png",
+      "cols": 4,
+      "rows": 2,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_trooper_enemy": {
+      "file": "Sprites/Sheets/sheet_spr_trooper_enemy.png",
+      "cols": 4,
+      "rows": 2,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10.5,
+          "source": "rodin+sprite-gen:slice-sheet"
+        }
+      }
+    },
+    "spr_brawler_boss": {
+      "file": "Sprites/Sheets/sheet_spr_brawler_boss.png",
+      "cols": 4,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        }
+      }
+    },
+    "spr_dungeon_monster": {
+      "file": "Sprites/Sheets/sheet_spr_dungeon_monster.png",
+      "cols": 4,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        }
+      }
+    },
+    "spr_cyber_athlete": {
+      "file": "Sprites/Sheets/sheet_spr_cyber_athlete.png",
+      "cols": 4,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        }
+      }
+    },
+    "spr_food_bot": {
+      "file": "Sprites/Sheets/sheet_spr_food_bot.png",
+      "cols": 4,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        }
+      }
+    },
+    "spr_dreadnought_boss": {
+      "file": "Sprites/Sheets/sheet_spr_dreadnought_boss.png",
+      "cols": 4,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5.5,
+          "source": "sprite-gen:breathe"
+        }
+      }
+    }
+  }
+}

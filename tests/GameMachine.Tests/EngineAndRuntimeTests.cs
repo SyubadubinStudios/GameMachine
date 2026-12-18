@@ -277,4 +277,70 @@ public sealed class EngineAndRuntimeTests
             if (File.Exists(tempProfile)) File.Delete(tempProfile);
         }
     }
+
+    [Fact]
+    public void SpriteGenSheets_RemadeClassicSprites_Gles3Shaders_And_AndroidAssets_ArePresentAndValid()
+    {
+        string assetsRoot = AssetManager.ResolveAssetsRoot();
+        Assert.True(Directory.Exists(assetsRoot), $"Assets root not found: {assetsRoot}");
+
+        // 1. Validate sprite-gen keyframe manifest & all 12 multi-frame PNG sheets
+        string manifestPath = Path.Combine(assetsRoot, "Sprites", "Sheets", "sheets_manifest.json");
+        Assert.True(File.Exists(manifestPath), "Missing sprite-gen sheets_manifest.json");
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(manifestPath));
+        var sheets = doc.RootElement.GetProperty("sheets");
+        int count = 0;
+        foreach (var prop in sheets.EnumerateObject())
+        {
+            count++;
+            string rel = prop.Value.GetProperty("file").GetString()!;
+            string full = Path.Combine(assetsRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(full), $"Missing sprite sheet PNG: {full}");
+            Assert.True(prop.Value.GetProperty("states").TryGetProperty("idle", out _), $"Sheet {prop.Name} missing idle state");
+        }
+        Assert.True(count >= 12, $"Expected >= 12 sprite-gen sheets, found {count}");
+
+        // 2. Validate 7 remade Rodin classic HD sprites
+        string[] classicSprites =
+        {
+            "spr_chomper_open.png", "spr_chomper_closed.png", "spr_cyber_ghost.png",
+            "spr_starfighter.png", "spr_alien_drone.png", "spr_cyber_frog.png", "spr_hover_car.png"
+        };
+        foreach (string s in classicSprites)
+            Assert.True(File.Exists(Path.Combine(assetsRoot, "Sprites", "Entities", s)), $"Missing remade sprite: {s}");
+
+        // 3. Validate OpenGL ES 3.0 mobile shaders for Android
+        Assert.True(File.Exists(Path.Combine(assetsRoot, "Shaders", "lit3d_gles3.vs")));
+        Assert.True(File.Exists(Path.Combine(assetsRoot, "Shaders", "lit3d_gles3.fs")));
+        Assert.True(File.Exists(Path.Combine(assetsRoot, "Shaders", "postprocess_gles3.fs")));
+
+        // 4. Validate compiled 16 KB page-aligned Android Raylib 5.5 native libraries
+        string repoRoot = Directory.GetParent(assetsRoot)!.FullName;
+        foreach (string abi in new[] { "arm64-v8a", "armeabi-v7a", "x86_64" })
+        {
+            string so = Path.Combine(repoRoot, "src", "GameMachine.Android", "NativeLibs", abi, "libraylib.so");
+            Assert.True(File.Exists(so), $"Missing Android native library: {so}");
+        }
+
+        // 5. Validate Google Play Store graphics, EN/ID listings, forms & compliance pages
+        string storeRoot = Path.Combine(repoRoot, "store", "google-play");
+        Assert.True(File.Exists(Path.Combine(storeRoot, "graphics", "app-icon-512x512.png")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "graphics", "feature-graphic-1024x500.png")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "listings", "en-US.md")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "listings", "id.md")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "forms", "data-safety.md")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "forms", "content-rating-iarc.md")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "pages", "index.html")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "pages", "privacy-policy.html")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "pages", "terms-of-service.html")));
+        Assert.True(File.Exists(Path.Combine(storeRoot, "pages", "support.html")));
+
+        // 6. Every Play Console screenshot slot (phone, 7-inch, 10-inch) carries the full 8-image set
+        foreach (string slot in new[] { "phone", "tablet-7inch", "tablet-10inch" })
+        {
+            string dir = Path.Combine(storeRoot, "screenshots", slot);
+            Assert.True(Directory.Exists(dir), $"Missing screenshot folder: {dir}");
+            Assert.Equal(8, Directory.GetFiles(dir, "*.png").Length);
+        }
+    }
 }

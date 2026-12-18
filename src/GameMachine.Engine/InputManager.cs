@@ -32,6 +32,19 @@ public sealed class InputManager
     public const int VirtualWidth = 1280;
     public const int VirtualHeight = 720;
 
+    // Shared Virtual Arcade Touch Controller geometry (1280x720 virtual space)
+    public static readonly Vector2 TouchStickCenter = new(146f, 560f);
+    public const float TouchStickRadius = 82f;
+    public static readonly Vector2 TouchAtkCenter   = new(1154f, 586f);
+    public const float TouchAtkRadius = 50f;
+    public static readonly Vector2 TouchAltCenter   = new(1042f, 612f);
+    public const float TouchAltRadius = 40f;
+    public static readonly Vector2 TouchDashCenter  = new(1056f, 502f);
+    public const float TouchDashRadius = 36f;
+    public static readonly Vector2 TouchUltCenter   = new(1166f, 474f);
+    public const float TouchUltRadius = 36f;
+    public static readonly Rectangle TouchPauseRect = new(1156f, 60f, 108f, 34f);
+
     public PlayerInputState P1;
     public PlayerInputState P2;
 
@@ -42,6 +55,14 @@ public sealed class InputManager
     public bool MouseRightPressed { get; private set; }
     public bool MouseRightHeld { get; private set; }
     public float MouseWheel { get; private set; }
+
+    // Live Multi-Touch visual feedback state
+    public Vector2 VirtualStickOffset { get; private set; }
+    public bool VirtualAtkDown { get; private set; }
+    public bool VirtualAltDown { get; private set; }
+    public bool VirtualDashDown { get; private set; }
+    public bool VirtualUltDown { get; private set; }
+    public bool IsTouchActive { get; private set; }
 
     public bool ConfirmPressed { get; private set; }
     public bool BackPressed { get; private set; }
@@ -56,28 +77,72 @@ public sealed class InputManager
     private Vector2 _lastMouse;
     private float _prevAxisX;
     private float _prevAxisY;
+    private int _prevTouchCount;
+    private Vector2 _menuDragOrigin;
+    private float _menuDragAccumY;
+    private bool _prevTouchAtk;
+    private bool _prevTouchAlt;
+    private bool _prevTouchDash;
+    private bool _prevTouchUlt;
+    private bool _prevTouchPause;
+    private bool _prevPlayfieldTap;
+    private float _prevTouchStickX;
+    private float _prevTouchStickY;
 
-    public void Update(GameSettings settings, Rectangle renderDestRect)
+    public void Update(GameSettings settings, Rectangle renderDestRect, bool isGameplayActive = false)
     {
         int pad = settings.GamepadIndex;
         AnyGamepadAvailable = Raylib.IsGamepadAvailable(pad);
         ActiveGamepadName = AnyGamepadAvailable ? Raylib.GetGamepadName_(pad) : string.Empty;
 
-        // Map mouse accurately into virtual 1280x720 coordinate space
-        Vector2 rawMouse = Raylib.GetMousePosition();
+        // Map pointer accurately into virtual 1280x720 coordinate space
         float scaleX = renderDestRect.Width > 1f ? VirtualWidth / renderDestRect.Width : 1f;
         float scaleY = renderDestRect.Height > 1f ? VirtualHeight / renderDestRect.Height : 1f;
-        MousePos = new Vector2(
-            Math.Clamp((rawMouse.X - renderDestRect.X) * scaleX, 0f, VirtualWidth),
-            Math.Clamp((rawMouse.Y - renderDestRect.Y) * scaleY, 0f, VirtualHeight));
+
+        Vector2 MapToVirtual(Vector2 raw) => new(
+            Math.Clamp((raw.X - renderDestRect.X) * scaleX, 0f, VirtualWidth),
+            Math.Clamp((raw.Y - renderDestRect.Y) * scaleY, 0f, VirtualHeight));
+
+        int touchCount = Raylib.GetTouchPointCount();
+        IsTouchActive = touchCount > 0 || OperatingSystem.IsAndroid();
+
+        Vector2 rawMouse = touchCount > 0 ? Raylib.GetTouchPosition(0) : Raylib.GetMousePosition();
+        MousePos = MapToVirtual(rawMouse);
         MouseDelta = MousePos - _lastMouse;
         _lastMouse = MousePos;
 
-        MouseLeftPressed = Raylib.IsMouseButtonPressed(MouseButton.Left);
-        MouseLeftHeld = Raylib.IsMouseButtonDown(MouseButton.Left);
+        bool touchJustStarted = touchCount > 0 && _prevTouchCount == 0;
+        MouseLeftPressed = Raylib.IsMouseButtonPressed(MouseButton.Left) || touchJustStarted;
+        MouseLeftHeld = Raylib.IsMouseButtonDown(MouseButton.Left) || touchCount > 0;
         MouseRightPressed = Raylib.IsMouseButtonPressed(MouseButton.Right);
         MouseRightHeld = Raylib.IsMouseButtonDown(MouseButton.Right);
         MouseWheel = Raylib.GetMouseWheelMove();
+
+        // Vertical swipe-to-scroll on Hub & Menus when using touch
+        if (!isGameplayActive && touchCount == 1)
+        {
+            if (touchJustStarted)
+            {
+                _menuDragOrigin = MousePos;
+                _menuDragAccumY = 0f;
+            }
+            else
+            {
+                float dy = MousePos.Y - _menuDragOrigin.Y;
+                _menuDragOrigin = MousePos;
+                _menuDragAccumY += dy;
+                if (MathF.Abs(_menuDragAccumY) >= 48f)
+                {
+                    MouseWheel += MathF.Sign(_menuDragAccumY);
+                    _menuDragAccumY = 0f;
+                }
+            }
+        }
+        else
+        {
+            _menuDragAccumY = 0f;
+        }
+        _prevTouchCount = touchCount;
 
         bool useArrowsForP1 = settings.KeyboardLayout == KeyboardPreset.ArrowsClassic;
         bool padActive = AnyGamepadAvailable && settings.InputDevice == InputDevicePreference.Gamepad;
@@ -95,10 +160,15 @@ public sealed class InputManager
         bool ltP1 = Raylib.IsKeyPressed(KeyboardKey.A) || Raylib.IsKeyPressed(KeyboardKey.Left);
         bool rtP1 = Raylib.IsKeyPressed(KeyboardKey.D) || Raylib.IsKeyPressed(KeyboardKey.Right);
 
-        bool fireHeld1 = MouseLeftHeld || Raylib.IsKeyDown(KeyboardKey.Space) ||
+        bool fireHeld1 = Raylib.IsKeyDown(KeyboardKey.Space) ||
                          Raylib.IsKeyDown(useArrowsForP1 ? KeyboardKey.Z : KeyboardKey.J);
-        bool firePres1 = MouseLeftPressed || Raylib.IsKeyPressed(KeyboardKey.Space) ||
+        bool firePres1 = Raylib.IsKeyPressed(KeyboardKey.Space) ||
                          Raylib.IsKeyPressed(useArrowsForP1 ? KeyboardKey.Z : KeyboardKey.J);
+        if (!isGameplayActive || settings.UiProfile != PlatformUiProfile.TouchOverlay)
+        {
+            fireHeld1 |= MouseLeftHeld;
+            firePres1 |= MouseLeftPressed;
+        }
         bool altHeld1  = MouseRightHeld || Raylib.IsKeyDown(useArrowsForP1 ? KeyboardKey.X : KeyboardKey.K);
         bool altPres1  = MouseRightPressed || Raylib.IsKeyPressed(useArrowsForP1 ? KeyboardKey.X : KeyboardKey.K);
         bool jumpHeld1 = Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up) ||
@@ -165,17 +235,126 @@ public sealed class InputManager
         Vector2 mv1 = new(x1, y1);
         if (mv1.LengthSquared() > 1f) mv1 = Vector2.Normalize(mv1);
 
-        // Interactive On-Screen Touch Overlay (Phase 4 Mobile/Tablet profile)
-        if (settings.UiProfile == PlatformUiProfile.TouchOverlay && MouseLeftHeld)
+        // Full Multi-Touch Virtual Arcade Controller (Android / Tablet / TouchOverlay profile)
+        VirtualStickOffset = Vector2.Zero;
+        VirtualAtkDown = false;
+        VirtualAltDown = false;
+        VirtualDashDown = false;
+        VirtualUltDown = false;
+        bool touchPauseDown = false;
+        bool playfieldTouchDown = false;
+
+        if (isGameplayActive && settings.UiProfile == PlatformUiProfile.TouchOverlay)
         {
-            Vector2 dpadCenter = new(116f, 580f);
-            Vector2 dDelta = MousePos - dpadCenter;
-            if (dDelta.Length() <= 72f && dDelta.Length() > 12f)
-                mv1 = Vector2.Normalize(dDelta);
-            if (Vector2.Distance(MousePos, new Vector2(1164f, 590f)) <= 46f) { fireHeld1 = true; firePres1 |= MouseLeftPressed; }
-            if (Vector2.Distance(MousePos, new Vector2(1078f, 618f)) <= 38f) dashPres1 |= MouseLeftPressed;
-            if (Vector2.Distance(MousePos, new Vector2(1148f, 496f)) <= 38f) ultPres1 |= MouseLeftPressed;
+            int ptrCount = touchCount > 0 ? Math.Min(touchCount, 8) : (MouseLeftHeld ? 1 : 0);
+            Vector2 stickVec = Vector2.Zero;
+            bool stickTouched = false;
+            Vector2 playfieldPos = MousePos;
+
+            for (int i = 0; i < ptrCount; i++)
+            {
+                Vector2 p = touchCount > 0 ? MapToVirtual(Raylib.GetTouchPosition(i)) : MousePos;
+
+                if (Raylib.CheckCollisionPointRec(p, TouchPauseRect))
+                {
+                    touchPauseDown = true;
+                }
+                else if (Vector2.Distance(p, TouchStickCenter) <= TouchStickRadius + 46f || (p.X < 330f && p.Y > 380f))
+                {
+                    Vector2 delta = p - TouchStickCenter;
+                    float len = delta.Length();
+                    if (len > 10f)
+                    {
+                        float mag = Math.Clamp((len - 10f) / (TouchStickRadius - 10f), 0f, 1f);
+                        stickVec = (delta / len) * mag;
+                    }
+                    stickTouched = true;
+                }
+                else if (Vector2.Distance(p, TouchAtkCenter) <= TouchAtkRadius + 14f)
+                {
+                    VirtualAtkDown = true;
+                }
+                else if (Vector2.Distance(p, TouchAltCenter) <= TouchAltRadius + 12f)
+                {
+                    VirtualAltDown = true;
+                }
+                else if (Vector2.Distance(p, TouchDashCenter) <= TouchDashRadius + 12f)
+                {
+                    VirtualDashDown = true;
+                }
+                else if (Vector2.Distance(p, TouchUltCenter) <= TouchUltRadius + 12f)
+                {
+                    VirtualUltDown = true;
+                }
+                else if (p.Y > 54f)
+                {
+                    playfieldTouchDown = true;
+                    playfieldPos = p;
+                }
+            }
+
+            if (stickTouched)
+            {
+                VirtualStickOffset = stickVec;
+                if (stickVec.LengthSquared() > 0.01f)
+                    mv1 = stickVec;
+
+                upP1 |= stickVec.Y < -0.52f && _prevTouchStickY >= -0.52f;
+                dnP1 |= stickVec.Y > 0.52f && _prevTouchStickY <= 0.52f;
+                ltP1 |= stickVec.X < -0.52f && _prevTouchStickX >= -0.52f;
+                rtP1 |= stickVec.X > 0.52f && _prevTouchStickX <= 0.52f;
+                _prevTouchStickX = stickVec.X;
+                _prevTouchStickY = stickVec.Y;
+            }
+            else
+            {
+                _prevTouchStickX = 0f;
+                _prevTouchStickY = 0f;
+            }
+
+            if (VirtualAtkDown)
+            {
+                fireHeld1 = true;
+                firePres1 |= !_prevTouchAtk;
+            }
+            if (VirtualAltDown)
+            {
+                altHeld1 = true;
+                altPres1 |= !_prevTouchAlt;
+                jumpHeld1 = true;
+                jumpPres1 |= !_prevTouchAlt;
+            }
+            if (VirtualDashDown && !_prevTouchDash) dashPres1 = true;
+            if (VirtualUltDown && !_prevTouchUlt) ultPres1 = true;
+
+            if (playfieldTouchDown)
+            {
+                MousePos = playfieldPos;
+                MouseLeftHeld = true;
+                MouseLeftPressed = !_prevPlayfieldTap;
+                fireHeld1 = true;
+                firePres1 |= !_prevPlayfieldTap;
+            }
+            else if (touchCount > 0)
+            {
+                // Suppress phantom mouse clicks when fingers are only touching virtual buttons
+                MouseLeftHeld = false;
+                MouseLeftPressed = false;
+            }
         }
+        else
+        {
+            _prevTouchStickX = 0f;
+            _prevTouchStickY = 0f;
+        }
+
+        bool touchPausePressed = touchPauseDown && !_prevTouchPause;
+        _prevTouchAtk = VirtualAtkDown;
+        _prevTouchAlt = VirtualAltDown;
+        _prevTouchDash = VirtualDashDown;
+        _prevTouchUlt = VirtualUltDown;
+        _prevTouchPause = touchPauseDown;
+        _prevPlayfieldTap = playfieldTouchDown;
 
         P1 = new PlayerInputState
         {
@@ -239,11 +418,14 @@ public sealed class InputManager
         };
 
         // --- GLOBAL UI NAVIGATION ---
+        bool androidBack = Raylib.IsKeyPressed(KeyboardKey.Back);
         ConfirmPressed = Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter) ||
                          (padAssist && Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightFaceDown));
         BackPressed    = Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.Backspace) ||
+                         androidBack ||
                          (padAssist && Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightFaceRight));
         PausePressed   = Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.P) ||
+                         androidBack || touchPausePressed ||
                          (padAssist && Raylib.IsGamepadButtonPressed(pad, GamepadButton.MiddleRight));
         TabNextPressed = (Raylib.IsKeyPressed(KeyboardKey.Tab) && !Raylib.IsKeyDown(KeyboardKey.LeftShift)) ||
                          (padAssist && Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightTrigger1));

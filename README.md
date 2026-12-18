@@ -12,23 +12,29 @@
 
 ---
 
-## Download & Install (Zero-Prerequisite Self-Contained Installers — `v2.1.0`)
+## Download & Install (Zero-Prerequisite Multi-Platform Installers — `v2.2.0`)
 
-Grab the ready-to-play installer for your platform from **[GitHub Releases (`v2.1.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.1.0)** — `.NET 10` runtime, fonts, GLSL shaders, **12 Blender 3D models**, **12 HD transparent 2D character/enemy sprites**, **15 bespoke 2D cover artworks**, official App Icon, and **5 bundled official Mods (105 total playable games)** are all included!
+Grab the ready-to-play installer for your platform from **[GitHub Releases (`v2.2.0`)](https://github.com/SyubadubinStudios/GameMachine/releases/tag/v2.2.0)** — `.NET 10` runtime, fonts, GLSL 330 + OpenGL ES 3.0 shaders, **12 Blender 3D models**, **19 remade HD transparent 2D sprites**, **12 `sprite-gen` multi-frame keyframe animation sheets**, **15 bespoke 2D cover artworks**, official App Icon, and **5 bundled official Mods (105 total playable games)** are all included!
 
-| Platform | Target RID | Direct Installer Download (`v2.1.0`) | How to Install |
+| Platform | Target RID / ABI | Direct Installer Download (`v2.2.0`) | How to Install |
 | :--- | :---: | :--- | :--- |
-| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.1.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-win-x64-installer.zip) | Extract and double-click **`Install-GameMachine.cmd`** (adds Start Menu & Desktop shortcuts with official icon), or run `GameMachine.exe` directly |
-| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.1.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.1.0-linux-x64-installer.tar.gz && ./install.sh` (creates XDG desktop entry with icon & `gamemachine` CLI) |
-| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.1.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-arm64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
-| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.1.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-osx-x64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
-| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.1.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-win-x64.zip) | Optional online EF Core + Orleans + SignalR Rollback Relay server (`GameMachine.Services.exe`) |
-| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.1.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/GameMachine-v2.1.0-services-linux-x64.tar.gz) | Optional Linux server or use `docker compose up --build` |
-| **Checksums** | All | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.1.0/SHA256SUMS.txt) | Verify package integrity with SHA-256 |
+| **Android 7.0–16 (APK)** | `arm64-v8a` / `armeabi-v7a` / `x86_64` | [GameMachine-v2.2.0-android-universal.apk](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-android-universal.apk) | Signed 16 KB page-aligned universal APK (`scripts/build-android.ps1` / `scripts/deploy-android.ps1`) |
+| **Google Play Store (AAB)** | Universal Bundle | `release-artifacts/GameMachine-v2.2.0-android-playstore.aab` | Signed Android App Bundle + complete Play Console submission kit in [`store/google-play/`](store/google-play/README.md) |
+| **Windows 10 / 11 (x64)** | `win-x64` | [GameMachine-v2.2.0-win-x64-installer.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-win-x64-installer.zip) | Extract and double-click **`Install-GameMachine.cmd`** (adds Start Menu & Desktop shortcuts with official icon), or run `GameMachine.exe` directly |
+| **Linux & Steam Deck** | `linux-x64` | [GameMachine-v2.2.0-linux-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-linux-x64-installer.tar.gz) | `tar -xzf GameMachine-v2.2.0-linux-x64-installer.tar.gz && ./install.sh` (creates XDG desktop entry with icon & `gamemachine` CLI) |
+| **macOS Apple Silicon (M1–M4)** | `osx-arm64` | [GameMachine-v2.2.0-osx-arm64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-osx-arm64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
+| **macOS Intel (x64)** | `osx-x64` | [GameMachine-v2.2.0-osx-x64-installer.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-osx-x64-installer.tar.gz) | Extract & run `./install.sh` to install **`Game Machine.app`** into `~/Applications` |
+| **Live Services (Windows)** | `win-x64` | [GameMachine-v2.2.0-services-win-x64.zip](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-services-win-x64.zip) | Optional online EF Core + Orleans + SignalR Rollback Relay server (`GameMachine.Services.exe`) |
+| **Live Services (Linux)** | `linux-x64` | [GameMachine-v2.2.0-services-linux-x64.tar.gz](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/GameMachine-v2.2.0-services-linux-x64.tar.gz) | Optional Linux server or use `docker compose up --build` |
+| **Checksums** | All | [SHA256SUMS.txt](https://github.com/SyubadubinStudios/GameMachine/releases/download/v2.2.0/SHA256SUMS.txt) | Verify package integrity with SHA-256 |
 
 ---
 
-## What's New in `v2.1.0` & `v2.0.0`
+## What's New in `v2.2.0`
+
+- **Official Android Release + Google Play Store Publishing Kit (`com.syubadubinstudios.gamemachine`)**: Full `.NET 10` Android `NativeActivity` host (`src/GameMachine.Android`) powered by custom-compiled **Raylib 5.5 OpenGL ES 3.0** libraries (`arm64-v8a`, `armeabi-v7a`, `x86_64`) with **16 KB ELF page alignment**, **Multi-Touch Virtual Arcade Controller** (analog stick + `ATK`/`JUMP`/`DASH`/`ULT` + `|| PAUSE` + direct tap Light Gun aiming + swipe scrolling), signed Universal APK & Google Play AAB (`scripts/build-android.ps1`), and complete Play Store graphics, EN/ID listings, Data Safety/IARC forms, 20 Phone/Tablet screenshots, and bilingual legal/landing HTML pages in [`store/google-play/`](store/google-play/README.md).
+- **`sprite-gen` Multi-Frame Keyframe Sprite Animations**: Generated **12 foot-aligned multi-row keyframe sheets** (`Assets/Sprites/Sheets/sheets_manifest.json`) combining Rodin GPT Image Flare 4-frame action strips (`sprite-gen slice-sheet`) with `sprite-gen breathe --mode smooth` idle breathing loops across brawler, katana samurai, commando, chef, bomber hero, troopers, thugs, and bosses.
+- **Remade HD Transparent Classic Sprites & App Icon**: Remade 7 classic arcade sprites via Rodin GPT Image Flare (`spr_chomper_open`, `spr_chomper_closed`, `spr_cyber_ghost`, `spr_starfighter`, `spr_alien_drone`, `spr_cyber_frog`, `spr_hover_car`, plus upgraded `spr_cyber_athlete` & new adaptive-ready golden cabinet App Icon).
 
 - **HD 2D Character, Enemy & Boss Sprite Overhaul (`v2.1.0`)**: Replaced all basic geometric characters/enemies across all **17 2D engines (70+ games)** with **12 cel-shaded transparent HD sprites** (Trilinear-mipmapped) + **`SpriteRenderer2D`** procedural animation (walk bounce, jump elevation, attack lunge + crescent energy arcs, guard shields, stun stars, and upgraded starfighters, scalloped cyber-ghosts, articulated cyber-frogs & centipedes).
 
@@ -90,6 +96,15 @@ Grab the ready-to-play installer for your platform from **[GitHub Releases (`v2.
 | Chrome Commando (Tactical Commando vs Cyber Troopers) | Bistro Blitz (Master Chef vs Fiery Chili Food-Bots) |
 | :---: | :---: |
 | ![Chrome Commando HD 2D](docs/screenshots/21-game-chrome-commando-hd2d.png) | ![Bistro Blitz HD 2D](docs/screenshots/22-game-bistro-blitz-hd2d.png) |
+
+### Android Multi-Touch Overlay & Remade Classic HD Sprites (`v2.2.0`)
+| Android Multi-Touch Arcade Pad (Metro Brawlers) | Android Multi-Touch True 3D (Sunset Horizon 3D) |
+| :---: | :---: |
+| ![Android Touch Metro Brawlers](docs/screenshots/25-android-touch-metro-brawlers.png) | ![Android Touch Sunset Horizon 3D](docs/screenshots/26-android-touch-sunset-horizon-3d.png) |
+
+| Star Vanguard (Remade HD Starfighter & Alien Drones) | Skyline Crossing (Remade HD Cyber-Frog & Hover Cars) |
+| :---: | :---: |
+| ![Star Vanguard HD](docs/screenshots/23-game-star-vanguard-hd.png) | ![Skyline Crossing HD](docs/screenshots/24-game-skyline-crossing-hd.png) |
 
 ---
 

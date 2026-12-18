@@ -229,8 +229,22 @@ public sealed class HubRenderer
             if (Raylib.CheckCollisionPointRec(m, GetTopToolRect(3))) return new HubAction(HubActionType.OpenSkinsStore);
             if (Raylib.CheckCollisionPointRec(m, GetTopToolRect(4))) return new HubAction(HubActionType.OpenCredits);
 
-            // Search pill, Party Mode pill & Rollback Netplay pill inside hero banner
-            if (Raylib.CheckCollisionPointRec(m, new Rectangle(355, 142, 195, 26))) { _searchActive = !_searchActive; return default; }
+            // Search pill, Party Mode pill, Rollback Netplay pill & Touch Page Jump buttons inside hero banner
+            if (Raylib.CheckCollisionPointRec(m, new Rectangle(355, 142, 188, 26))) { _searchActive = !_searchActive; return default; }
+            if (Raylib.CheckCollisionPointRec(m, new Rectangle(550, 142, 32, 26)))
+            {
+                _selectedIdx = Math.Max(0, _selectedIdx - perPage);
+                EnsureVisible(ctx.Settings);
+                ctx.Audio.PlaySfx(SfxId.UiHover, 0.9f);
+                return default;
+            }
+            if (Raylib.CheckCollisionPointRec(m, new Rectangle(738, 142, 32, 26)))
+            {
+                _selectedIdx = Math.Min(Math.Max(0, _filtered.Count - 1), _selectedIdx + perPage);
+                EnsureVisible(ctx.Settings);
+                ctx.Audio.PlaySfx(SfxId.UiHover, 1.15f);
+                return default;
+            }
             if (Raylib.CheckCollisionPointRec(m, new Rectangle(465, 84, 140, 26))) return new HubAction(HubActionType.StartPartyMode, null, _twoPlayerToggle);
             if (Raylib.CheckCollisionPointRec(m, new Rectangle(465, 113, 185, 24))) return new HubAction(HubActionType.OpenNetplay);
 
@@ -399,16 +413,23 @@ public sealed class HubRenderer
         DrawHelpers.DrawBadge(new Vector2(465, 113), "[N] ROLLBACK NETPLAY", assets.MonoFont,
             Palette.WithAlpha(Palette.PhosphorMint, 48), Palette.PhosphorMint, 11.5f);
 
-        // Live Search pill inside Hero bar
-        Rectangle searchR = new(355, 142, 195, 26);
+        // Live Search pill & Touch Page Jump controls inside Hero bar
+        Rectangle searchR = new(355, 142, 188, 26);
         DrawHelpers.DrawPanel(searchR, Palette.WithAlpha(Palette.CabinetVoid, 225), _searchActive ? skin.PrimaryAccent : Palette.HairlineBorder, 0.25f, 1.3f);
         string sText = string.IsNullOrEmpty(_searchQuery)
             ? (_searchActive ? "Type to filter..." : "[/] Search 100+...")
             : $"/ {_searchQuery}";
         Raylib.DrawTextEx(assets.MonoFont, sText, new Vector2(searchR.X + 8, searchR.Y + 6), 12f, 0.4f, _searchActive ? skin.PrimaryAccent : Palette.MutedSlate);
 
-        DrawHelpers.DrawBadge(new Vector2(560, 144), $"#{(_filtered.Count > 0 ? _selectedIdx + 1 : 0):D3}/{_filtered.Count:D3} · PAGE {page}/{totalPages}",
-            assets.MonoFont, Palette.WithAlpha(Palette.CabinetVoid, 215), Palette.WarmIvory, 12f);
+        Rectangle prevPgR = new(550, 142, 32, 26);
+        Rectangle nextPgR = new(738, 142, 32, 26);
+        DrawHelpers.DrawPanel(prevPgR, Palette.AnodizedSteel, Palette.HairlineBorder, 0.25f, 1.2f);
+        DrawHelpers.DrawCenteredText(assets.MonoFont, "<", prevPgR.X + 16, prevPgR.Y + 5, 14f, 0.4f, Palette.MarqueeAmber);
+        DrawHelpers.DrawPanel(nextPgR, Palette.AnodizedSteel, Palette.HairlineBorder, 0.25f, 1.2f);
+        DrawHelpers.DrawCenteredText(assets.MonoFont, ">", nextPgR.X + 16, nextPgR.Y + 5, 14f, 0.4f, Palette.MarqueeAmber);
+
+        DrawHelpers.DrawBadge(new Vector2(586, 144), $"#{(_filtered.Count > 0 ? _selectedIdx + 1 : 0):D3}/{_filtered.Count:D3} · P{page}/{totalPages}",
+            assets.MonoFont, Palette.WithAlpha(Palette.CabinetVoid, 215), Palette.WarmIvory, 11.5f);
 
         int startIdx = _scrollRow * cols;
         bool bigMode = ctx.Settings.UiProfile == PlatformUiProfile.HandheldBigPicture;

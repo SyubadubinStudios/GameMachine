@@ -4,13 +4,21 @@ using Raylib_cs;
 namespace GameMachine.Engine;
 
 /// <summary>
-/// High-craft 2D arcade sprite and articulated animation renderer used across all 2D games.
-/// Renders transparent HD character/enemy/boss sprites with dynamic squash-and-stretch,
-/// walk bounce, attack lunges, energy slash arcs, guard barriers, stun stars, and ground shadows,
-/// plus detailed multi-layer HD renderers for ships, ghosts, cyber-frogs, centipedes, and fallback rigs.
+/// High-craft 2D arcade sprite and multi-frame keyframe animation renderer used across all 2D games.
+/// Drives sprite-gen multi-row keyframe sheets (idle breathe, run cycle, attack combos) plus
+/// transparent HD Rodin character/ship/ghost/chomper/drone/frog/hover-car sprites with fallbacks.
 /// </summary>
 public static class SpriteRenderer2D
 {
+    private static AssetManager? _boundAssets;
+
+    public static void BindAssets(AssetManager assets) => _boundAssets = assets;
+
+    public static void UnbindAssets(AssetManager assets)
+    {
+        if (ReferenceEquals(_boundAssets, assets)) _boundAssets = null;
+    }
+
     public static Color BlendTint(Color themeColor, float strength = 0.24f) =>
         Palette.Lerp(Color.White, themeColor, Math.Clamp(strength, 0f, 1f));
 
@@ -51,29 +59,34 @@ public static class SpriteRenderer2D
             Raylib.DrawEllipseLines((int)footPos.X, (int)footPos.Y + 3, shRx + 4, shRy + 2, Palette.WithAlpha(accentColor, 185));
         }
 
-        // 2. Procedural motion transforms (squash/stretch, walk bob, lunge, tilt)
+        // 2. Check for multi-frame sprite-gen keyframe sheet first (idle breathe, run stride, attack combo)
+        bool hasSheet = assets.TryGetSpriteSheet(spriteKey, out var sheet) && sheet.Texture.Id != 0;
+        bool hasAttackRow = hasSheet && sheet.TryGetState("attack", out _);
+        bool hasRunRow = hasSheet && sheet.TryGetState("run", out _);
+
+        // Procedural secondary motion (subtle when driven by true multi-frame keyframes, fuller for single-frame sprites)
         float walkWave = isMoving && zElevation < 2f ? MathF.Sin(time * 16f) : 0f;
-        float bobY = MathF.Abs(walkWave) * (heightPx * 0.055f);
-        float breathe = MathF.Sin(time * 4.5f) * 0.025f;
+        float bobY = hasRunRow ? MathF.Abs(walkWave) * (heightPx * 0.014f) : MathF.Abs(walkWave) * (heightPx * 0.055f);
+        float breathe = hasSheet ? 0f : MathF.Sin(time * 4.5f) * 0.025f;
 
         float scaleX = 1f - breathe;
         float scaleY = 1f + breathe;
-        float tiltDeg = walkWave * 4.5f * dir;
+        float tiltDeg = hasRunRow ? walkWave * 1.4f * dir : walkWave * 4.5f * dir;
         float lungeX = 0f;
 
         if (zElevation > 4f)
         {
-            scaleX = 0.92f;
-            scaleY = 1.10f;
-            tiltDeg = dir * 7f;
+            scaleX = hasRunRow ? 0.97f : 0.92f;
+            scaleY = hasRunRow ? 1.04f : 1.10f;
+            tiltDeg = dir * (hasRunRow ? 3.5f : 7f);
         }
         if (attackTimer > 0f)
         {
             float atkPhase = Math.Clamp(attackTimer * 5f, 0f, 1f);
-            lungeX = dir * heightPx * (heavyAttack ? 0.24f : 0.16f) * atkPhase;
-            scaleX = 1.12f;
-            scaleY = 0.94f;
-            tiltDeg = dir * (heavyAttack ? 12f : 8f) * atkPhase;
+            lungeX = dir * heightPx * (heavyAttack ? (hasAttackRow ? 0.14f : 0.24f) : (hasAttackRow ? 0.09f : 0.16f)) * atkPhase;
+            scaleX = hasAttackRow ? 1.04f : 1.12f;
+            scaleY = hasAttackRow ? 0.98f : 0.94f;
+            tiltDeg = dir * (hasAttackRow ? (heavyAttack ? 4f : 2f) : (heavyAttack ? 12f : 8f)) * atkPhase;
         }
         if (hurtFlash)
         {
@@ -88,8 +101,71 @@ public static class SpriteRenderer2D
         float drawY = footPos.Y - zElevation - bobY;
         float drawX = footPos.X + lungeX;
 
-        // 3. Draw HD transparent sprite (or articulated multi-part fallback)
-        if (assets.TryGetTexture(spriteKey, out Texture2D tex) && tex.Id != 0)
+        Color tint = hurtFlash
+            ? new Color(255, 175, 175, 255)
+            : (stunned ? Palette.Lerp(Color.White, Palette.MutedSlate, 0.42f) : BlendTint(accentColor, tintStrength));
+
+        // 3. Draw multi-frame sprite-gen keyframe sheet, single HD transparent sprite, or articulated fallback
+        if (hasSheet)
+        {
+            SpriteAnimRow rowInfo;
+            int frameIdx;
+            if (attackTimer > 0f && sheet.TryGetState("attack", out var atkRow))
+            {
+                rowInfo = atkRow;
+                if (spriteKey.Equals("spr_commando_hero", StringComparison.OrdinalIgnoreCase))
+                {
+                    frameIdx = 1 + ((int)(time * 14f) & 1);
+                }
+                else
+                {
+                    float maxDur = heavyAttack ? 0.26f : 0.22f;
+                    float progress = 1f - Math.Clamp(attackTimer / maxDur, 0f, 1f);
+                    frameIdx = Math.Clamp((int)(progress * atkRow.Frames), 0, atkRow.Frames - 1);
+                }
+            }
+            else if ((isMoving || zElevation > 4f) && sheet.TryGetState("run", out var runRow))
+            {
+                rowInfo = runRow;
+                frameIdx = zElevation > 4f
+                    ? Math.Min(3, runRow.Frames - 1) // Airborne leap frame
+                    : ((int)(MathF.Max(0f, time) * runRow.Fps)) % runRow.Frames;
+            }
+            else if (sheet.TryGetState("idle", out var idleRow))
+            {
+                rowInfo = idleRow;
+                frameIdx = ((int)(MathF.Max(0f, time) * idleRow.Fps)) % idleRow.Frames;
+            }
+            else
+            {
+                rowInfo = new SpriteAnimRow(0, 4, 6f);
+                frameIdx = ((int)(MathF.Max(0f, time) * 6f)) % 4;
+            }
+
+            // Each 256x256 cell holds a ~206px tall character with feet locked to baselineY=244
+            const float targetContentPx = 206f;
+            float cellScale = heightPx / targetContentPx;
+            float drawW = sheet.CellWidth * cellScale * scaleX;
+            float drawH = sheet.CellHeight * cellScale * scaleY;
+
+            bool flipX = spriteFacesLeft ? (dir > 0f) : (dir < 0f);
+            float sx = frameIdx * sheet.CellWidth;
+            float sy = rowInfo.Row * sheet.CellHeight;
+            Rectangle src = new(sx, sy, flipX ? -sheet.CellWidth : sheet.CellWidth, sheet.CellHeight);
+
+            float footRatio = (float)sheet.BaselineY / Math.Max(1, sheet.CellHeight);
+            Vector2 origin = new(drawW * 0.5f, drawH * footRatio);
+            Rectangle dst = new(drawX, drawY, drawW, drawH);
+
+            if (attackTimer > 0.08f)
+            {
+                Rectangle ghostDst = new(drawX - dir * 10f, drawY, drawW, drawH);
+                Raylib.DrawTexturePro(sheet.Texture, src, ghostDst, origin, tiltDeg * 0.6f, Palette.WithAlpha(accentColor, 80));
+            }
+
+            Raylib.DrawTexturePro(sheet.Texture, src, dst, origin, tiltDeg, tint);
+        }
+        else if (assets.TryGetTexture(spriteKey, out Texture2D tex) && tex.Id != 0)
         {
             float aspect = (float)tex.Width / Math.Max(1, tex.Height);
             float drawH = heightPx * scaleY;
@@ -100,11 +176,6 @@ public static class SpriteRenderer2D
             Rectangle dst = new(drawX, drawY - drawH * 0.48f, drawW, drawH);
             Vector2 origin = new(drawW * 0.5f, drawH * 0.5f);
 
-            Color tint = hurtFlash
-                ? new Color(255, 175, 175, 255)
-                : (stunned ? Palette.Lerp(Color.White, Palette.MutedSlate, 0.42f) : BlendTint(accentColor, tintStrength));
-
-            // Subtle attack afterimage silhouette
             if (attackTimer > 0.08f)
             {
                 Rectangle ghostDst = new(drawX - dir * 10f, dst.Y, drawW, drawH);
@@ -258,12 +329,26 @@ public static class SpriteRenderer2D
     // =========================================================================
 
     /// <summary>
-    /// Stylized metallic Neon Muncher with specular dome highlight, cyber-eye, and energy chomp rim.
+    /// Stylized metallic Neon Muncher with HD 2-frame chomping Rodin sprite (and geometric fallback).
     /// </summary>
     public static void DrawNeonMuncher(Vector2 pos, Vector2 dir, float mouthAngleDeg, float radius, float time)
     {
         float baseAng = MathF.Atan2(dir.Y, dir.X) * (180f / MathF.PI);
-        Raylib.DrawCircleV(pos, radius + 5f, Palette.WithAlpha(Palette.MarqueeAmber, 48));
+        Raylib.DrawCircleV(pos, radius + 5f, Palette.WithAlpha(Palette.MarqueeAmber, 42));
+
+        string key = mouthAngleDeg >= 21f ? "spr_chomper_open" : "spr_chomper_closed";
+        if (_boundAssets is not null && _boundAssets.TryGetTexture(key, out Texture2D tex) && tex.Id != 0)
+        {
+            float size = radius * 2.45f;
+            float squash = 1f + MathF.Sin(time * 18f) * 0.04f;
+            bool flipX = dir.X < -0.5f;
+            float rotDeg = flipX ? 0f : baseAng;
+            Rectangle src = new(0f, 0f, flipX ? -tex.Width : tex.Width, tex.Height);
+            Rectangle dst = new(pos.X, pos.Y, size * squash, size / squash);
+            Raylib.DrawTexturePro(tex, src, dst, new Vector2(dst.Width * 0.5f, dst.Height * 0.5f), rotDeg, Color.White);
+            return;
+        }
+
         Raylib.DrawCircleSector(pos, radius + 1.5f, baseAng + mouthAngleDeg, baseAng + 360f - mouthAngleDeg, 24, Palette.CabinetVoid);
         Raylib.DrawCircleSector(pos, radius, baseAng + mouthAngleDeg, baseAng + 360f - mouthAngleDeg, 24, Palette.MarqueeAmber);
         Raylib.DrawCircleSector(pos + new Vector2(-2f, -2f), radius * 0.65f, baseAng + mouthAngleDeg + 15f, baseAng + 345f - mouthAngleDeg, 18, Palette.WithAlpha(Palette.WarmIvory, 75));
@@ -276,7 +361,7 @@ public static class SpriteRenderer2D
     }
 
     /// <summary>
-    /// Animated scalloped Cyber-Ghost with fluttering plasma skirt, glossy dome highlight, and expressive eyes.
+    /// Animated holographic Cyber-Ghost using HD Rodin sprite tinted dynamically per ghost / frightened state.
     /// </summary>
     public static void DrawCyberGhost(Vector2 pos, Vector2 dir, Color bodyCol, bool frightened, bool flashing, float time)
     {
@@ -285,6 +370,22 @@ public static class SpriteRenderer2D
 
         // Soft aura
         Raylib.DrawCircleV(pos, r + 4f, Palette.WithAlpha(col, 42));
+
+        if (_boundAssets is not null && _boundAssets.TryGetTexture("spr_cyber_ghost", out Texture2D tex) && tex.Id != 0)
+        {
+            float bob = MathF.Sin(time * 9f) * 2.2f;
+            float swayDeg = MathF.Sin(time * 6.5f) * 5.5f;
+            float drawH = 38f;
+            float drawW = drawH * ((float)tex.Width / Math.Max(1, tex.Height));
+            bool flipX = dir.X < -0.2f;
+            Rectangle src = new(0f, 0f, flipX ? -tex.Width : tex.Width, tex.Height);
+            Rectangle dst = new(pos.X, pos.Y + bob, drawW, drawH);
+            Color tint = frightened
+                ? (flashing ? Palette.WarmIvory : Palette.Lerp(Color.White, Palette.ElectricCobalt, 0.72f))
+                : Palette.Lerp(Color.White, bodyCol, 0.58f);
+            Raylib.DrawTexturePro(tex, src, dst, new Vector2(drawW * 0.5f, drawH * 0.5f), swayDeg, tint);
+            return;
+        }
 
         // Dome + torso
         Raylib.DrawCircleV(pos + new Vector2(0, -3f), r, col);
@@ -327,10 +428,23 @@ public static class SpriteRenderer2D
     }
 
     /// <summary>
-    /// Detailed multi-part 2D Arcade Starfighter (supports arbitrary angle in radians, swept wings, canopy, twin thrusters).
+    /// Detailed HD 2D Arcade Starfighter using Rodin transparent sprite (supports arbitrary rotation angle).
     /// </summary>
     public static void DrawStarfighter(Vector2 pos, float angleRad, Color wingCol, Color accentCol, float scale, float time)
     {
+        if (_boundAssets is not null && _boundAssets.TryGetTexture("spr_starfighter", out Texture2D tex) && tex.Id != 0)
+        {
+            float drawW = 58f * scale;
+            float drawH = drawW * ((float)tex.Height / Math.Max(1, tex.Width));
+            float rotDeg = angleRad * (180f / MathF.PI);
+            float pulse = 1f + MathF.Sin(time * 24f) * 0.03f;
+            Rectangle src = new(0f, 0f, tex.Width, tex.Height);
+            Rectangle dst = new(pos.X, pos.Y, drawW * pulse, drawH);
+            Color tint = BlendTint(wingCol, 0.25f);
+            Raylib.DrawTexturePro(tex, src, dst, new Vector2(dst.Width * 0.5f, dst.Height * 0.5f), rotDeg, tint);
+            return;
+        }
+
         Vector2 fwd = new(MathF.Cos(angleRad), MathF.Sin(angleRad));
         Vector2 rgt = new(-fwd.Y, fwd.X);
         float s = scale;
@@ -366,10 +480,25 @@ public static class SpriteRenderer2D
     }
 
     /// <summary>
-    /// Detailed insectoid alien squadron invader with flapping wings, glowing eyes, and mandibles.
+    /// Detailed insectoid alien squadron invader using HD Rodin transparent sprite + commander energy shield.
     /// </summary>
     public static void DrawAlienInvader(Vector2 pos, int tier, Color col, float time, float scale = 1f)
     {
+        if (_boundAssets is not null && _boundAssets.TryGetTexture("spr_alien_drone", out Texture2D tex) && tex.Id != 0)
+        {
+            float flapScale = 1f + MathF.Sin(time * 13f + pos.X * 0.05f) * 0.07f;
+            float drawW = (tier >= 2 ? 52f : 44f) * scale * flapScale;
+            float drawH = drawW * ((float)tex.Height / Math.Max(1, tex.Width)) / flapScale;
+            float swayDeg = MathF.Sin(time * 7f + pos.Y * 0.04f) * 6f;
+            Rectangle src = new(0f, 0f, tex.Width, tex.Height);
+            Rectangle dst = new(pos.X, pos.Y, drawW, drawH);
+            Color tint = BlendTint(col, 0.30f);
+            if (tier >= 2)
+                Raylib.DrawCircleLines((int)pos.X, (int)pos.Y, 24f * scale, Palette.WithAlpha(Palette.MarqueeAmber, 155));
+            Raylib.DrawTexturePro(tex, src, dst, new Vector2(drawW * 0.5f, drawH * 0.5f), swayDeg, tint);
+            return;
+        }
+
         float flap = MathF.Sin(time * 12f + pos.X * 0.05f) * 5f * scale;
         float s = scale;
 
@@ -396,12 +525,26 @@ public static class SpriteRenderer2D
     }
 
     /// <summary>
-    /// Expressive neon Cyber-Frog hopper with articulated legs, glowing eyes, and jetpack boost!
+    /// Expressive neon Cyber-Frog hopper using HD Rodin transparent sprite with squash-and-stretch hop!
     /// </summary>
     public static void DrawCyberFrog(Vector2 pos, float time, bool hopping)
     {
+        Raylib.DrawEllipse((int)pos.X, (int)pos.Y + 6, hopping ? 14 : 18, hopping ? 9 : 12, Palette.WithAlpha(Color.Black, 115));
+
+        if (_boundAssets is not null && _boundAssets.TryGetTexture("spr_cyber_frog", out Texture2D tex) && tex.Id != 0)
+        {
+            float sx = hopping ? 0.90f : 1f + MathF.Sin(time * 7f) * 0.04f;
+            float sy = hopping ? 1.18f : 1f - MathF.Sin(time * 7f) * 0.04f;
+            float drawH = 44f * sy;
+            float drawW = 44f * ((float)tex.Width / Math.Max(1, tex.Height)) * sx;
+            float lift = hopping ? -5f : 0f;
+            Rectangle src = new(0f, 0f, tex.Width, tex.Height);
+            Rectangle dst = new(pos.X, pos.Y + lift, drawW, drawH);
+            Raylib.DrawTexturePro(tex, src, dst, new Vector2(drawW * 0.5f, drawH * 0.5f), 0f, Color.White);
+            return;
+        }
+
         float legExt = hopping ? 7f : MathF.Sin(time * 8f) * 1.5f;
-        Raylib.DrawEllipse((int)pos.X, (int)pos.Y + 4, 18, 12, Palette.WithAlpha(Color.Black, 110));
 
         // Hind legs
         Raylib.DrawLineEx(pos + new Vector2(-10, 4), pos + new Vector2(-19, 10 + legExt), 5f, Palette.PhosphorMint);
@@ -423,12 +566,22 @@ public static class SpriteRenderer2D
     }
 
     /// <summary>
-    /// Top-down cyber hover vehicle with cabin glass, glowing dual headlights, crimson taillights, and neon underglow.
+    /// Top-down cyber hover vehicle using HD Rodin transparent sprite + directional flip & neon underglow.
     /// </summary>
     public static void DrawHoverVehicle(Rectangle r, Color bodyCol, bool movingRight)
     {
         // Underglow
-        Raylib.DrawRectangleRounded(new Rectangle(r.X - 3, r.Y - 2, r.Width + 6, r.Height + 4), 0.35f, 6, Palette.WithAlpha(bodyCol, 55));
+        Raylib.DrawRectangleRounded(new Rectangle(r.X - 3, r.Y - 2, r.Width + 6, r.Height + 4), 0.35f, 6, Palette.WithAlpha(bodyCol, 50));
+
+        if (_boundAssets is not null && _boundAssets.TryGetTexture("spr_hover_car", out Texture2D tex) && tex.Id != 0)
+        {
+            Rectangle src = new(0f, 0f, movingRight ? tex.Width : -tex.Width, tex.Height);
+            Rectangle dst = new(r.X - 4f, r.Y - 4f, r.Width + 8f, r.Height + 8f);
+            Color tint = BlendTint(bodyCol, 0.50f);
+            Raylib.DrawTexturePro(tex, src, dst, Vector2.Zero, 0f, tint);
+            return;
+        }
+
         // Chassis
         Raylib.DrawRectangleRounded(r, 0.32f, 6, bodyCol);
         Raylib.DrawRectangleRoundedLinesEx(r, 0.32f, 6, 1.6f, Palette.WarmIvory);

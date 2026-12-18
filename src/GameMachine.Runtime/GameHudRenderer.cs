@@ -147,7 +147,8 @@ public static class GameHudRenderer
             DrawHelpers.DrawCenteredText(assets.BodyBoldFont, Localization.T("hud.new_record"), 640, 438, 19, 1.2f, Palette.MarqueeAmber);
         }
 
-        DrawHelpers.DrawCenteredText(assets.MonoFont, Localization.T("hud.play_again"), 640, 505, 18, 1f,
-            Palette.Lerp(Palette.WarmIvory, Palette.MarqueeAmber, 0.5f + 0.5f * MathF.Sin(time * 5f)));
+        // Clickable / tappable action buttons on End Overlay (also triggered via ENTER / ESC)
+        DrawHelpers.DrawArcadeButton(new Rectangle(414, 488, 214, 52), Localization.T("hud.restart"), assets.DisplayFont, true, accent, time);
+        DrawHelpers.DrawArcadeButton(new Rectangle(652, 488, 214, 52), Localization.T("hud.return_hub"), assets.DisplayFont, false, Palette.MarqueeAmber, time);
     }
 }

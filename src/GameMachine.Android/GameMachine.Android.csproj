@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>GameMachine.Android</RootNamespace>
+    <AssemblyName>GameMachine.Android</AssemblyName>
+    <ApplicationId>com.syubadubinstudios.gamemachine</ApplicationId>
+    <ApplicationTitle>Game Machine</ApplicationTitle>
+    <ApplicationVersion>220</ApplicationVersion>
+    <ApplicationDisplayVersion>2.2.0</ApplicationDisplayVersion>
+
+    <!-- Target all 3 major Google Play ABIs matching our 16 KB page-aligned libraylib.so -->
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidStripILAfterAOT>false</AndroidStripILAfterAOT>
+    <AndroidEnableSGenConcurrent>true</AndroidEnableSGenConcurrent>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Ensure native .so files and assets are stored cleanly for 16 KB alignment -->
+    <AndroidStoreUncompressedFileExtensions>.so;.glb;.ttf</AndroidStoreUncompressedFileExtensions>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <AndroidLinkMode>SdkOnly</AndroidLinkMode>
+    <AndroidEnableAssemblyCompression>true</AndroidEnableAssemblyCompression>
+    <AndroidKeyStore Condition="'$(AndroidSigningKeyStore)' != ''">true</AndroidKeyStore>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <TrimmerRootAssembly Include="GameMachine.Engine" RootMode="All" />
+    <TrimmerRootAssembly Include="GameMachine.Runtime" RootMode="All" />
+    <TrimmerRootAssembly Include="GameMachine.Games" RootMode="All" />
+    <TrimmerRootAssembly Include="GameMachine.Android" RootMode="All" />
+    <TrimmerRootAssembly Include="Raylib-cs" RootMode="All" />
+    <TrimmerRootAssembly Include="Microsoft.AspNetCore.SignalR.Client" RootMode="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameMachine.Engine\GameMachine.Engine.csproj" />
+    <ProjectReference Include="..\GameMachine.Runtime\GameMachine.Runtime.csproj" />
+    <ProjectReference Include="..\GameMachine.Games\GameMachine.Games.csproj" />
+  </ItemGroup>
+
+  <!-- Reuse Launcher UI & Runtime Host cleanly without desktop Program.cs / desktop Content items -->
+  <ItemGroup>
+    <Compile Include="..\GameMachine.Launcher\LauncherApp.cs" Link="SharedLauncher\LauncherApp.cs" />
+    <Compile Include="..\GameMachine.Launcher\Screens\HubRenderer.cs" Link="SharedLauncher\Screens\HubRenderer.cs" />
+    <Compile Include="..\GameMachine.Launcher\Screens\MenuScreens.cs" Link="SharedLauncher\Screens\MenuScreens.cs" />
+  </ItemGroup>
+
+  <!-- 16 KB page-aligned Raylib 5.5 + NativeActivity managed entry bridge libraries -->
+  <ItemGroup>
+    <AndroidNativeLibrary Include="NativeLibs\arm64-v8a\libraylib.so" Abi="arm64-v8a" Condition="'$(RuntimeIdentifier)' == 'android-arm64'" />
+    <AndroidNativeLibrary Include="NativeLibs\armeabi-v7a\libraylib.so" Abi="armeabi-v7a" Condition="'$(RuntimeIdentifier)' == 'android-arm'" />
+    <AndroidNativeLibrary Include="NativeLibs\x86_64\libraylib.so" Abi="x86_64" Condition="'$(RuntimeIdentifier)' == 'android-x64'" />
+  </ItemGroup>
+
+  <!-- Strip desktop linux-x64 libraylib.so inherited via NuGet RID graph so our 16 KB Android x86_64 libraylib.so is used -->
+  <Target Name="StripDesktopRaylibNative" AfterTargets="ResolvePackageAssets;ResolveAssemblyReferences;ComputeFilesToPublish" BeforeTargets="_ResolveLibraryProjectImports;_BuildApkEmbed;_BuildApkFastDev;_CreatePackageWorkspace">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="$([System.String]::Copy('%(FullPath)').ToLowerInvariant().Contains('raylib-cs')) And '%(Filename)%(Extension)' == 'libraylib.so'" />
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="$([System.String]::Copy('%(FullPath)').ToLowerInvariant().Contains('raylib-cs')) And '%(Filename)%(Extension)' == 'libraylib.so'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(FullPath)').ToLowerInvariant().Contains('raylib-cs')) And '%(Filename)%(Extension)' == 'libraylib.so'" />
+      <AndroidNativeLibrary Remove="@(AndroidNativeLibrary)" Condition="$([System.String]::Copy('%(FullPath)').ToLowerInvariant().Contains('raylib-cs')) And '%(Filename)%(Extension)' == 'libraylib.so'" />
+      <_ResolvedNativeLibraries Remove="@(_ResolvedNativeLibraries)" Condition="$([System.String]::Copy('%(FullPath)').ToLowerInvariant().Contains('raylib-cs')) And '%(Filename)%(Extension)' == 'libraylib.so'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Bundle all 100+ game assets (fonts, 3D GLB models, HD 2D sprites, sprite-gen sheets, GLES3 shaders) & official Mods -->
+  <ItemGroup>
+    <AndroidAsset Include="..\..\Assets\**\*.*" Exclude="..\..\Assets\app_icon.ico" Link="Assets\Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="..\..\Mods\**\*.*" Link="Mods\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

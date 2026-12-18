@@ -60,10 +60,18 @@ public sealed class GameSettings
     public string PlayerName { get; set; } = "ARIANA";
     public string LiveServiceUrl { get; set; } = "http://localhost:5180";
 
+    public static string? CustomConfigRoot { get; set; }
+
     private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
     public static string GetConfigDirectory()
     {
+        if (!string.IsNullOrWhiteSpace(CustomConfigRoot))
+        {
+            Directory.CreateDirectory(CustomConfigRoot);
+            return CustomConfigRoot;
+        }
+
         string baseDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "SyubadubinStudios",

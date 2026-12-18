@@ -1,14 +1,33 @@
 using System.Numerics;
+using System.Text.Json;
 using Raylib_cs;
 
 namespace GameMachine.Engine;
 
+public readonly record struct SpriteAnimRow(int Row, int Frames, float Fps);
+
+public sealed class SpriteSheetInfo
+{
+    public Texture2D Texture { get; init; }
+    public int CellWidth { get; init; } = 256;
+    public int CellHeight { get; init; } = 256;
+    public int BaselineY { get; init; } = 244;
+    public Dictionary<string, SpriteAnimRow> States { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool TryGetState(string state, out SpriteAnimRow row) => States.TryGetValue(state, out row);
+}
+
 /// <summary>
 /// Cross-platform asset manager handling bundled OFL fonts, Rodin MCP 2D art textures,
-/// Blender MCP 3D GLB models, skeletal animations, and GLSL 330 HDR/CRT shaders.
+/// sprite-gen keyframe animation sheets, Blender MCP 3D GLB models, and GLSL 330 / GLES 3.0 shaders.
 /// </summary>
 public sealed class AssetManager : IDisposable
 {
+    /// <summary>
+    /// Optional explicit Assets directory override (used on Android after unpacking APK assets to internal storage).
+    /// </summary>
+    public static string? CustomAssetsRoot { get; set; }
+
     public Font DisplayFont { get; private set; }
     public Font BodyFont { get; private set; }
     public Font BodyBoldFont { get; private set; }
@@ -25,11 +44,13 @@ public sealed class AssetManager : IDisposable
     public int LocShaderPack { get; private set; } = -1;
 
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SpriteSheetInfo> _spriteSheets = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Model> _models = new(StringComparer.OrdinalIgnoreCase);
     private string _assetsRoot = string.Empty;
     private bool _loaded;
 
     public string AssetsRoot => _assetsRoot;
+    public int LoadedSpriteSheetCount => _spriteSheets.Count;
 
     public void LoadAll()
     {
@@ -70,12 +91,24 @@ public sealed class AssetManager : IDisposable
         LoadTexture("spr_dungeon_hero",     "Sprites/Entities/spr_dungeon_hero.png", mipmaps: true);
         LoadTexture("spr_dungeon_monster",  "Sprites/Entities/spr_dungeon_monster.png", mipmaps: true);
         LoadTexture("spr_cyber_athlete",    "Sprites/Entities/spr_cyber_athlete.png", mipmaps: true);
+        // Remade HD Transparent Classic Arcade Sprites (Rodin GPT Image Flare)
+        LoadTexture("spr_chomper_open",     "Sprites/Entities/spr_chomper_open.png", mipmaps: true);
+        LoadTexture("spr_chomper_closed",   "Sprites/Entities/spr_chomper_closed.png", mipmaps: true);
+        LoadTexture("spr_cyber_ghost",      "Sprites/Entities/spr_cyber_ghost.png", mipmaps: true);
+        LoadTexture("spr_starfighter",      "Sprites/Entities/spr_starfighter.png", mipmaps: true);
+        LoadTexture("spr_alien_drone",      "Sprites/Entities/spr_alien_drone.png", mipmaps: true);
+        LoadTexture("spr_cyber_frog",       "Sprites/Entities/spr_cyber_frog.png", mipmaps: true);
+        LoadTexture("spr_hover_car",        "Sprites/Entities/spr_hover_car.png", mipmaps: true);
 
-        string litVs = Path.Combine(_assetsRoot, "Shaders", "lit3d.vs");
-        string litFs = Path.Combine(_assetsRoot, "Shaders", "lit3d.fs");
+        // Multi-frame keyframe sprite sheets built via Rodin GPT Image Flare + sprite-gen (breathe & slice-sheet)
+        LoadSpriteSheets();
+
+        bool isMobileGl = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
+        string litVs = Path.Combine(_assetsRoot, "Shaders", isMobileGl ? "lit3d_gles3.vs" : "lit3d.vs");
+        string litFs = Path.Combine(_assetsRoot, "Shaders", isMobileGl ? "lit3d_gles3.fs" : "lit3d.fs");
         if (File.Exists(litVs) && File.Exists(litFs))
         {
-            Lit3DShader = Raylib.LoadShader(litVs, litFs);
+            Lit3DShader = Raylib.LoadShader(RlPath(litVs), RlPath(litFs));
             if (Lit3DShader.Id != 0) HasLit3DShader = true;
         }
 
@@ -92,22 +125,25 @@ public sealed class AssetManager : IDisposable
         LoadModelAsset("mecha_rex",          "Models/mecha_rex.glb");
         LoadModelAsset("arcade_coin_emblem", "Models/arcade_coin_emblem.glb");
 
-        // Apply official Syubadubin Game Machine window icon across Windows / Linux / macOS
-        string iconPath = Path.Combine(_assetsRoot, "Sprites", "Art", "app_icon.png");
-        if (File.Exists(iconPath))
+        // Apply official Syubadubin Game Machine window icon across Desktop OSes
+        if (!isMobileGl)
         {
-            Image iconImg = Raylib.LoadImage(iconPath);
-            if (iconImg.Width > 0)
+            string iconPath = Path.Combine(_assetsRoot, "Sprites", "Art", "app_icon.png");
+            if (File.Exists(iconPath))
             {
-                Raylib.SetWindowIcon(iconImg);
-                Raylib.UnloadImage(iconImg);
+                Image iconImg = Raylib.LoadImage(RlPath(iconPath));
+                if (iconImg.Width > 0)
+                {
+                    Raylib.SetWindowIcon(iconImg);
+                    Raylib.UnloadImage(iconImg);
+                }
             }
         }
 
-        string shaderPath = Path.Combine(_assetsRoot, "Shaders", "postprocess.fs");
+        string shaderPath = Path.Combine(_assetsRoot, "Shaders", isMobileGl ? "postprocess_gles3.fs" : "postprocess.fs");
         if (File.Exists(shaderPath))
         {
-            PostShader = Raylib.LoadShader(null, shaderPath);
+            PostShader = Raylib.LoadShader(null, RlPath(shaderPath));
             if (PostShader.Id != 0)
             {
                 HasPostShader = true;
@@ -119,12 +155,68 @@ public sealed class AssetManager : IDisposable
             }
         }
 
+        SpriteRenderer2D.BindAssets(this);
         _loaded = true;
     }
 
     public bool TryGetTexture(string key, out Texture2D tex) => _textures.TryGetValue(key, out tex);
 
+    public bool TryGetSpriteSheet(string key, out SpriteSheetInfo sheet) => _spriteSheets.TryGetValue(key, out sheet!);
+
     public bool TryGetModel(string key, out Model model) => _models.TryGetValue(key, out model);
+
+    private void LoadSpriteSheets()
+    {
+        string manifestPath = Path.Combine(_assetsRoot, "Sprites", "Sheets", "sheets_manifest.json");
+        if (!File.Exists(manifestPath)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            var root = doc.RootElement;
+            int cellW = root.TryGetProperty("cellWidth", out var cwEl) ? cwEl.GetInt32() : 256;
+            int cellH = root.TryGetProperty("cellHeight", out var chEl) ? chEl.GetInt32() : 256;
+            int baseY = root.TryGetProperty("baselineY", out var byEl) ? byEl.GetInt32() : 244;
+            if (!root.TryGetProperty("sheets", out var sheetsEl)) return;
+
+            foreach (var prop in sheetsEl.EnumerateObject())
+            {
+                string key = prop.Name;
+                var sObj = prop.Value;
+                string? relFile = sObj.TryGetProperty("file", out var fEl) ? fEl.GetString() : null;
+                if (string.IsNullOrWhiteSpace(relFile)) continue;
+
+                string full = Path.Combine(_assetsRoot, relFile.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(full)) continue;
+
+                Texture2D tex = Raylib.LoadTexture(RlPath(full));
+                if (tex.Id == 0) continue;
+                Raylib.GenTextureMipmaps(ref tex);
+                Raylib.SetTextureFilter(tex, TextureFilter.Trilinear);
+
+                var states = new Dictionary<string, SpriteAnimRow>(StringComparer.OrdinalIgnoreCase);
+                if (sObj.TryGetProperty("states", out var stObj))
+                {
+                    foreach (var st in stObj.EnumerateObject())
+                    {
+                        int row = st.Value.TryGetProperty("row", out var rEl) ? rEl.GetInt32() : 0;
+                        int frames = st.Value.TryGetProperty("frames", out var frEl) ? frEl.GetInt32() : 4;
+                        float fps = st.Value.TryGetProperty("fps", out var fpsEl) ? (float)fpsEl.GetDouble() : 8f;
+                        states[st.Name] = new SpriteAnimRow(row, Math.Max(1, frames), Math.Max(1f, fps));
+                    }
+                }
+
+                _spriteSheets[key] = new SpriteSheetInfo
+                {
+                    Texture = tex,
+                    CellWidth = cellW,
+                    CellHeight = cellH,
+                    BaselineY = baseY,
+                    States = states
+                };
+            }
+        }
+        catch { }
+    }
 
     public void UpdatePostShaderUniforms(Vector2 resolution, float time, bool bloom, bool crt, ShaderPackId pack = ShaderPackId.CandyHdr)
     {
@@ -145,7 +237,7 @@ public sealed class AssetManager : IDisposable
         string full = Path.Combine(_assetsRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
         if (File.Exists(full))
         {
-            Font f = Raylib.LoadFontEx(full, size, null, 250);
+            Font f = Raylib.LoadFontEx(RlPath(full), size, null, 250);
             if (f.Texture.Id != 0)
             {
                 Raylib.SetTextureFilter(f.Texture, TextureFilter.Bilinear);
@@ -159,7 +251,7 @@ public sealed class AssetManager : IDisposable
     {
         string full = Path.Combine(_assetsRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(full)) return;
-        Texture2D t = Raylib.LoadTexture(full);
+        Texture2D t = Raylib.LoadTexture(RlPath(full));
         if (t.Id != 0)
         {
             if (mipmaps)
@@ -179,7 +271,7 @@ public sealed class AssetManager : IDisposable
     {
         string full = Path.Combine(_assetsRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(full)) return;
-        Model m = Raylib.LoadModel(full);
+        Model m = Raylib.LoadModel(RlPath(full));
         if (m.MeshCount > 0)
         {
             if (HasLit3DShader)
@@ -191,8 +283,30 @@ public sealed class AssetManager : IDisposable
         }
     }
 
+    /// <summary>
+    /// Converts an absolute asset path into the form raylib's file I/O expects on this platform.
+    /// On Android, raylib maps fopen() to android_fopen(), which opens "name" from the APK
+    /// assets or else "{internalDataPath}/name": absolute paths break, so the path is made
+    /// relative to the app's files dir (the parent of the extracted Assets root), e.g. "Assets/Fonts/x.ttf".
+    /// </summary>
+    internal static string RlPath(string fullPath)
+    {
+        if (!OperatingSystem.IsAndroid() || string.IsNullOrWhiteSpace(CustomAssetsRoot))
+            return fullPath;
+
+        string? filesDir = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(CustomAssetsRoot));
+        if (string.IsNullOrEmpty(filesDir))
+            return fullPath;
+
+        string rel = Path.GetRelativePath(filesDir, fullPath);
+        return rel.StartsWith("..", StringComparison.Ordinal) ? fullPath : rel.Replace('\\', '/');
+    }
+
     public static string ResolveAssetsRoot()
     {
+        if (!string.IsNullOrWhiteSpace(CustomAssetsRoot) && Directory.Exists(CustomAssetsRoot))
+            return CustomAssetsRoot;
+
         string candidate1 = Path.Combine(AppContext.BaseDirectory, "Assets");
         if (Directory.Exists(candidate1)) return candidate1;
 
@@ -211,8 +325,14 @@ public sealed class AssetManager : IDisposable
     public void Dispose()
     {
         if (!_loaded) return;
+        SpriteRenderer2D.UnbindAssets(this);
+
         foreach (var t in _textures.Values) Raylib.UnloadTexture(t);
         _textures.Clear();
+
+        foreach (var s in _spriteSheets.Values)
+            if (s.Texture.Id != 0) Raylib.UnloadTexture(s.Texture);
+        _spriteSheets.Clear();
 
         foreach (var m in _models.Values) Raylib.UnloadModel(m);
         _models.Clear();

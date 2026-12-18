@@ -34,8 +34,13 @@ public static class ModLoader
         ReadCommentHandling = JsonCommentHandling.Skip
     };
 
+    public static string? CustomModsRoot { get; set; }
+
     public static string ResolveModsDirectory()
     {
+        if (!string.IsNullOrWhiteSpace(CustomModsRoot) && Directory.Exists(CustomModsRoot))
+            return CustomModsRoot;
+
         string c1 = Path.Combine(AppContext.BaseDirectory, "Mods");
         if (Directory.Exists(c1)) return c1;
         string dir = Directory.GetCurrentDirectory();

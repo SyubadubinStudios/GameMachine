@@ -29,7 +29,7 @@ public sealed class MenuScreens
     private static readonly CreditLine[] CreditScript =
     {
         new(CreditLineKind.Title,     "GAME MACHINE", "GAME MACHINE"),
-        new(CreditLineKind.Detail,    "ULTIMATE ARCADE REBORN COLLECTION · v2.1.0", "KOLEKSI ARCADE REBORN TERBAIK · v2.1.0"),
+        new(CreditLineKind.Detail,    "ULTIMATE ARCADE REBORN COLLECTION · v2.2.0", "KOLEKSI ARCADE REBORN TERBAIK · v2.2.0"),
         new(CreditLineKind.Detail,    "\"100 Arcade Legends. One Machine. Endless Fun.\"", "\"100 Legenda Arcade. Satu Mesin. Keseruan Tanpa Batas.\""),
         new(CreditLineKind.Divider,   "", ""),
 
@@ -107,6 +107,11 @@ public sealed class MenuScreens
         return arr;
     }
 
+    public static readonly Rectangle BackButtonRect = new(20, 16, 114, 36);
+
+    private static bool IsBackTapped(InputManager inp) =>
+        inp.MouseLeftPressed && Raylib.CheckCollisionPointRec(inp.MousePos, BackButtonRect);
+
     public void ResetCreditsScroll(float initialScroll = 0f)
     {
         _creditsScrollY = initialScroll;
@@ -117,7 +122,7 @@ public sealed class MenuScreens
     public bool UpdateCredits(GameContext ctx, float dt)
     {
         var inp = ctx.Input;
-        if (inp.BackPressed || inp.MouseRightPressed)
+        if (inp.BackPressed || inp.MouseRightPressed || IsBackTapped(inp))
         {
             ctx.Audio.PlaySfx(SfxId.UiBack);
             return true;
@@ -207,7 +212,7 @@ public sealed class MenuScreens
         var inp = ctx.Input;
         int n = FeaturedNetplayGameIds.Length;
 
-        if (inp.BackPressed || inp.MouseRightPressed) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
+        if (inp.BackPressed || inp.MouseRightPressed || IsBackTapped(inp)) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
         if (inp.P1.LeftPressed && _netCursor % 2 == 1) { _netCursor--; ctx.Audio.PlaySfx(SfxId.UiHover); }
         if (inp.P1.RightPressed && _netCursor % 2 == 0 && _netCursor + 1 < n) { _netCursor++; ctx.Audio.PlaySfx(SfxId.UiHover); }
         if (inp.P1.UpPressed && _netCursor >= 2) { _netCursor -= 2; ctx.Audio.PlaySfx(SfxId.UiHover); }
@@ -361,7 +366,7 @@ public sealed class MenuScreens
         toastMsg = null;
         var inp = ctx.Input;
         int n = CabinetSkins.All.Count;
-        if (inp.BackPressed || inp.MouseRightPressed) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
+        if (inp.BackPressed || inp.MouseRightPressed || IsBackTapped(inp)) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
         if (inp.P1.UpPressed) { _skinCursor = (_skinCursor + n - 1) % n; ctx.Audio.PlaySfx(SfxId.UiHover); }
         if (inp.P1.DownPressed) { _skinCursor = (_skinCursor + 1) % n; ctx.Audio.PlaySfx(SfxId.UiHover); }
 
@@ -454,7 +459,7 @@ public sealed class MenuScreens
     public bool UpdateLeaderboards(GameContext ctx)
     {
         var inp = ctx.Input;
-        if (inp.BackPressed || inp.MouseRightPressed) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
+        if (inp.BackPressed || inp.MouseRightPressed || IsBackTapped(inp)) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
         if (inp.P1.LeftPressed || inp.TabPrevPressed) { _lbScopeIdx = (_lbScopeIdx + 3) % 4; ctx.Audio.PlaySfx(SfxId.UiHover); }
         if (inp.P1.RightPressed || inp.TabNextPressed) { _lbScopeIdx = (_lbScopeIdx + 1) % 4; ctx.Audio.PlaySfx(SfxId.UiHover); }
         if (inp.MouseLeftPressed)
@@ -473,7 +478,7 @@ public sealed class MenuScreens
         saved = false;
         var inp = ctx.Input;
 
-        if (inp.BackPressed || inp.MouseRightPressed)
+        if (inp.BackPressed || inp.MouseRightPressed || IsBackTapped(inp))
         {
             s.Save();
             audio.ApplyVolumes(s);
@@ -607,7 +612,7 @@ public sealed class MenuScreens
         var inp = ctx.Input;
         int n = tm.Events.Count;
 
-        if (inp.BackPressed || inp.MouseRightPressed) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
+        if (inp.BackPressed || inp.MouseRightPressed || IsBackTapped(inp)) { ctx.Audio.PlaySfx(SfxId.UiBack); return true; }
         if (inp.P1.UpPressed) { _tourCursor = (_tourCursor + n - 1) % n; ctx.Audio.PlaySfx(SfxId.UiHover); }
         if (inp.P1.DownPressed) { _tourCursor = (_tourCursor + 1) % n; ctx.Audio.PlaySfx(SfxId.UiHover); }
 
@@ -827,7 +832,7 @@ public sealed class MenuScreens
         Raylib.DrawRectangleRoundedLinesEx(vp, 0.04f, 6, 1.6f, Palette.MarqueeAmber);
         DrawHelpers.DrawBadge(new Vector2(60, 108), "BLENDER 3D · GOLDEN COIN", assets.MonoFont,
             Palette.WithAlpha(Palette.CabinetVoid, 215), Palette.MarqueeAmber, 11.5f);
-        DrawHelpers.DrawBadge(new Vector2(364, 108), "v2.1.0", assets.MonoFont,
+        DrawHelpers.DrawBadge(new Vector2(364, 108), "v2.2.0", assets.MonoFont,
             Palette.PhosphorMint, Palette.CabinetVoid, 12f);
 
         // Creator Spotlight Card
@@ -988,6 +993,8 @@ public sealed class MenuScreens
     {
         Raylib.DrawRectangle(0, 0, GameContext.Width, 68, Palette.WithAlpha(Palette.CabinetIndigo, 245));
         Raylib.DrawLineEx(new Vector2(0, 68), new Vector2(GameContext.Width, 68), 2f, accent);
+        DrawHelpers.DrawPanel(BackButtonRect, Palette.AnodizedSteel, Palette.WithAlpha(accent, 195), 0.25f, 1.4f);
+        DrawHelpers.DrawCenteredText(assets.MonoFont, "< BACK", BackButtonRect.X + BackButtonRect.Width * 0.5f, BackButtonRect.Y + 10, 14f, 0.6f, Palette.WarmIvory);
         DrawHelpers.DrawCenteredText(assets.DisplayFont, title, 640, 14, 42, 2f, accent);
     }
 

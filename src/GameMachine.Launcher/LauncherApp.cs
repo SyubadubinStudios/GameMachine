@@ -79,13 +79,22 @@ public sealed class LauncherApp : IDisposable
 
     public void Run()
     {
-        Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.Msaa4xHint);
-        Raylib.InitWindow(InputManager.VirtualWidth, InputManager.VirtualHeight,
-            "Game Machine v2.1 — 100+ Arcade Legends, HD 2D Sprites & Rollback Netplay | Syubadubin Studios");
-        Raylib.SetExitKey(KeyboardKey.Null);
-        Raylib.SetTargetFPS(_settings.TargetFps);
+        bool isAndroid = OperatingSystem.IsAndroid();
+        if (!isAndroid)
+        {
+            Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.Msaa4xHint);
+            Raylib.InitWindow(InputManager.VirtualWidth, InputManager.VirtualHeight,
+                "Game Machine v2.2 — 100+ Arcade Legends, Keyframe HD Sprites & Rollback Netplay | Syubadubin Studios");
+        }
+        else
+        {
+            Raylib.InitWindow(0, 0, "Game Machine");
+        }
 
-        if (_settings.Fullscreen && !_autoCaptureMode)
+        Raylib.SetExitKey(KeyboardKey.Null);
+        Raylib.SetTargetFPS(isAndroid ? Math.Min(_settings.TargetFps, 60) : _settings.TargetFps);
+
+        if (!isAndroid && _settings.Fullscreen && !_autoCaptureMode)
             Raylib.ToggleFullscreen();
 
         _assets.LoadAll();
@@ -116,7 +125,8 @@ public sealed class LauncherApp : IDisposable
             _audio.UpdateMusicStream();
 
             Rectangle destRect = ComputePresentationRect();
-            _input.Update(_settings, destRect);
+            bool gameplayInputActive = _screen == AppScreen.Playing && !_isPaused && !_ctx.IsGameOver && !_ctx.IsVictory;
+            _input.Update(_settings, destRect, gameplayInputActive);
 
             if (_input.ScreenshotPressed)
             {
@@ -189,7 +199,8 @@ public sealed class LauncherApp : IDisposable
                 break;
 
             case AppScreen.Achievements:
-                if (_input.BackPressed || _input.ConfirmPressed || _input.MouseRightPressed)
+                if (_input.BackPressed || _input.ConfirmPressed || _input.MouseRightPressed ||
+                    (_input.MouseLeftPressed && Raylib.CheckCollisionPointRec(_input.MousePos, MenuScreens.BackButtonRect)))
                 {
                     _audio.PlaySfx(SfxId.UiBack);
                     _screen = AppScreen.Hub;
@@ -293,7 +304,10 @@ public sealed class LauncherApp : IDisposable
 
         if (_ctx.IsGameOver || _ctx.IsVictory)
         {
-            if (_input.ConfirmPressed)
+            bool restartTapped = _input.MouseLeftPressed && Raylib.CheckCollisionPointRec(_input.MousePos, new Rectangle(414, 488, 214, 52));
+            bool hubTapped = _input.MouseLeftPressed && Raylib.CheckCollisionPointRec(_input.MousePos, new Rectangle(652, 488, 214, 52));
+
+            if (_input.ConfirmPressed || restartTapped)
             {
                 if (_party.IsActive)
                 {
@@ -313,7 +327,7 @@ public sealed class LauncherApp : IDisposable
                 _activeGame.Start(_ctx);
                 return;
             }
-            if (_input.BackPressed) { _party.Cancel(); ReturnToHub(); return; }
+            if (_input.BackPressed || hubTapped) { _party.Cancel(); ReturnToHub(); return; }
             _particles.Update(rawDt);
             return;
         }
@@ -330,7 +344,20 @@ public sealed class LauncherApp : IDisposable
         {
             if (_input.P1.UpPressed) { _pauseSelection = (_pauseSelection + 2) % 3; _audio.PlaySfx(SfxId.UiHover); }
             if (_input.P1.DownPressed) { _pauseSelection = (_pauseSelection + 1) % 3; _audio.PlaySfx(SfxId.UiHover); }
-            if (_input.ConfirmPressed)
+            int clickedPauseIdx = -1;
+            if (_input.MouseLeftPressed)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    if (Raylib.CheckCollisionPointRec(_input.MousePos, new Rectangle(480, 286 + i * 72, 320, 52)))
+                    {
+                        clickedPauseIdx = i;
+                        _pauseSelection = i;
+                        break;
+                    }
+                }
+            }
+            if (_input.ConfirmPressed || clickedPauseIdx >= 0)
             {
                 _audio.PlaySfx(SfxId.UiConfirm);
                 if (_pauseSelection == 0) _isPaused = false;
@@ -473,23 +500,49 @@ public sealed class LauncherApp : IDisposable
 
     private void DrawTouchControlsOverlay()
     {
-        // Translucent mobile/tablet touch pad preview overlay (Phase 4 Mobile/Handheld readiness)
-        Color padBg = Palette.WithAlpha(Palette.CabinetIndigo, 120);
-        Raylib.DrawCircle(116, 580, 62, padBg);
-        Raylib.DrawCircleLines(116, 580, 62, Palette.WithAlpha(Palette.MarqueeAmber, 160));
-        DrawHelpers.DrawCenteredText(_assets.MonoFont, "D-PAD", 116, 572, 14, 0.5f, Palette.WarmIvory);
+        // High-Craft Multi-Touch Virtual Arcade Controller (Android / Tablet / TouchOverlay profile)
+        Color padBg = Palette.WithAlpha(Palette.CabinetIndigo, 118);
 
-        Raylib.DrawCircle(1164, 590, 42, padBg);
-        Raylib.DrawCircleLines(1164, 590, 42, Palette.CandyRed);
-        DrawHelpers.DrawCenteredText(_assets.MonoFont, "ATK", 1164, 582, 15, 0.5f, Palette.CandyRed);
+        // Top-right clickable PAUSE pill
+        DrawHelpers.DrawPanel(InputManager.TouchPauseRect, Palette.WithAlpha(Palette.CabinetIndigo, 185),
+            Palette.WithAlpha(Palette.MarqueeAmber, 210), 0.35f, 1.5f);
+        DrawHelpers.DrawCenteredText(_assets.MonoFont, "|| PAUSE",
+            InputManager.TouchPauseRect.X + InputManager.TouchPauseRect.Width * 0.5f,
+            InputManager.TouchPauseRect.Y + 9f, 13.5f, 0.5f, Palette.WarmIvory);
 
-        Raylib.DrawCircle(1078, 618, 34, padBg);
-        Raylib.DrawCircleLines(1078, 618, 34, Palette.PhosphorMint);
-        DrawHelpers.DrawCenteredText(_assets.MonoFont, "DASH", 1078, 610, 12, 0.5f, Palette.PhosphorMint);
+        // Left Analog Arcade Stick with live thumb knob
+        Vector2 sc = InputManager.TouchStickCenter;
+        float sr = InputManager.TouchStickRadius;
+        Raylib.DrawCircleV(sc, sr, padBg);
+        Raylib.DrawCircleLines((int)sc.X, (int)sc.Y, sr, Palette.WithAlpha(Palette.MarqueeAmber, 165));
+        Raylib.DrawCircleLines((int)sc.X, (int)sc.Y, sr * 0.52f, Palette.WithAlpha(Palette.WarmIvory, 55));
+        // Subtle 4-way directional ticks
+        Raylib.DrawTriangle(sc + new Vector2(0, -sr + 8), sc + new Vector2(-7, -sr + 19), sc + new Vector2(7, -sr + 19), Palette.WithAlpha(Palette.WarmIvory, 95));
+        Raylib.DrawTriangle(sc + new Vector2(0, sr - 8), sc + new Vector2(7, sr - 19), sc + new Vector2(-7, sr - 19), Palette.WithAlpha(Palette.WarmIvory, 95));
+        Raylib.DrawTriangle(sc + new Vector2(-sr + 8, 0), sc + new Vector2(-sr + 19, 7), sc + new Vector2(-sr + 19, -7), Palette.WithAlpha(Palette.WarmIvory, 95));
+        Raylib.DrawTriangle(sc + new Vector2(sr - 8, 0), sc + new Vector2(sr - 19, -7), sc + new Vector2(sr - 19, 7), Palette.WithAlpha(Palette.WarmIvory, 95));
 
-        Raylib.DrawCircle(1148, 496, 34, padBg);
-        Raylib.DrawCircleLines(1148, 496, 34, Palette.MarqueeAmber);
-        DrawHelpers.DrawCenteredText(_assets.MonoFont, "ULT", 1148, 488, 13, 0.5f, Palette.MarqueeAmber);
+        Vector2 knob = sc + _input.VirtualStickOffset * (sr * 0.52f);
+        bool stickActive = _input.VirtualStickOffset.LengthSquared() > 0.01f;
+        Raylib.DrawCircleV(knob, 30f, Palette.WithAlpha(stickActive ? Palette.MarqueeAmber : Palette.PanelElevated, stickActive ? (byte)205 : (byte)185));
+        Raylib.DrawCircleLines((int)knob.X, (int)knob.Y, 30f, stickActive ? Palette.WarmIvory : Palette.MarqueeAmber);
+        Raylib.DrawCircleV(knob + new Vector2(-7f, -7f), 7f, Palette.WithAlpha(Palette.WarmIvory, 75));
+
+        // Right 4-Button Candy-Cabinet Action Diamond
+        void DrawActionBtn(Vector2 center, float radius, string label, Color col, bool active, bool highlight = false)
+        {
+            byte fillA = active ? (byte)185 : (highlight ? (byte)95 : (byte)120);
+            Raylib.DrawCircleV(center, radius, Palette.WithAlpha(active ? col : Palette.CabinetIndigo, fillA));
+            Raylib.DrawCircleLines((int)center.X, (int)center.Y, radius, active ? Palette.WarmIvory : col);
+            Raylib.DrawCircleLines((int)center.X, (int)center.Y, radius - 4f, Palette.WithAlpha(col, active ? (byte)230 : (byte)110));
+            DrawHelpers.DrawCenteredText(_assets.DisplayFont, label, center.X, center.Y - 10f, radius >= 46f ? 22f : 17f, 0.8f,
+                active ? Palette.CabinetVoid : col);
+        }
+
+        DrawActionBtn(InputManager.TouchAtkCenter,  InputManager.TouchAtkRadius,  "ATK",  Palette.CandyRed,       _input.VirtualAtkDown);
+        DrawActionBtn(InputManager.TouchAltCenter,  InputManager.TouchAltRadius,  "JUMP", Palette.ElectricCobalt, _input.VirtualAltDown);
+        DrawActionBtn(InputManager.TouchDashCenter, InputManager.TouchDashRadius, "DASH", Palette.PhosphorMint,   _input.VirtualDashDown, _ctx.IsDashReady);
+        DrawActionBtn(InputManager.TouchUltCenter,  InputManager.TouchUltRadius,  "ULT",  Palette.MarqueeAmber,   _input.VirtualUltDown,  _ctx.IsUltimateReady);
     }
 
     private void RunAutomatedScreenshotTour()
@@ -603,6 +656,27 @@ public sealed class LauncherApp : IDisposable
         LaunchGame(_catalog.First(g => g.Id == "bistro-blitz"), false);
         _ctx.AddScore(1620, new Vector2(640, 420));
         RenderAndSave("22-game-bistro-blitz-hd2d.png", 26);
+
+        // 14b. Remade Classic HD Sprites (Starfighter/Alien Drones & Cyber-Frog/Hover-Cars) + Android Multi-Touch Showcases!
+        LaunchGame(_catalog.First(g => g.Id == "star-vanguard"), false);
+        _ctx.AddScore(3400, new Vector2(640, 320));
+        RenderAndSave("23-game-star-vanguard-hd.png", 32);
+
+        LaunchGame(_catalog.First(g => g.Id == "skyline-crossing"), false);
+        _ctx.AddScore(1450, new Vector2(640, 420));
+        RenderAndSave("24-game-skyline-crossing-hd.png", 26);
+
+        _settings.UiProfile = PlatformUiProfile.TouchOverlay;
+        LaunchGame(_catalog.First(g => g.Id == "metro-brawlers"), false);
+        _ctx.AddScore(2950, new Vector2(540, 440));
+        _ctx.UltimateCharge = 100f;
+        RenderAndSave("25-android-touch-metro-brawlers.png", 30);
+
+        LaunchGame(_catalog.First(g => g.Id == "sunset-horizon-3d"), false);
+        _ctx.AddScore(4120, new Vector2(640, 300));
+        _ctx.UltimateCharge = 100f;
+        RenderAndSave("26-android-touch-sunset-horizon-3d.png", 36);
+        _settings.UiProfile = PlatformUiProfile.Desktop;
 
         // 15. Bahasa Indonesia 100-Game Hub
         _screen = AppScreen.Hub;

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Machine — 100+ Arcade Legends | Syubadubin Studios</title>
+  <meta name="description" content="Game Machine: Ultimate Arcade Reborn Collection by Ariana Mischa Fadhila (Syubadubin Studios). 100 built-in games + 5 official mods, HD 2D keyframe sprites, True 3D models & Rollback Netplay for Android, Windows, Linux & macOS." />
+  <meta name="theme-color" content="#0C0F1A" />
+  <style>
+    :root {
+      --void: #0C0F1A;
+      --indigo: #13182B;
+      --elevated: #1C233D;
+      --border: #2B3558;
+      --amber: #FFB52E;
+      --mint: #2CEAA3;
+      --red: #FF4757;
+      --cobalt: #3B82F6;
+      --ivory: #FAF6EE;
+      --muted: #9AA5C4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #192242 0%, var(--void) 55%);
+      color: var(--ivory);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    a { color: var(--mint); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(12, 15, 26, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px clamp(16px, 4vw, 48px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.04em; }
+    .brand-bar { width: 6px; height: 28px; border-radius: 4px; background: var(--amber); }
+    .brand small { display: block; font-size: 11px; color: var(--amber); font-family: ui-monospace, monospace; letter-spacing: 0.12em; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    .nav-links a { color: var(--ivory); opacity: 0.88; }
+    .nav-links a:hover { color: var(--amber); opacity: 1; text-decoration: none; }
+    .lang-btn {
+      background: var(--elevated); color: var(--mint); border: 1px solid var(--mint);
+      padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: ui-monospace, monospace;
+    }
+    .hero {
+      max-width: 1160px; margin: 0 auto; padding: 56px 20px 40px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 32px; } }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(255, 181, 46, 0.14); border: 1px solid var(--amber);
+      color: var(--amber); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.08em; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.02; font-weight: 900; letter-spacing: -0.01em; margin-bottom: 14px; }
+    .tagline { font-size: 19px; color: var(--muted); margin-bottom: 26px; max-width: 560px; }
+    .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; border-radius: 12px; font-weight: 800; font-size: 15px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; }
+    .btn-primary { background: var(--amber); color: var(--void); box-shadow: 0 8px 28px rgba(255, 181, 46, 0.25); }
+    .btn-secondary { background: var(--elevated); color: var(--ivory); border: 1px solid var(--mint); }
+    .hero-card {
+      background: var(--indigo); border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .hero-card img { width: 100%; border-radius: 12px; display: block; }
+    .stats {
+      max-width: 1160px; margin: 16px auto 48px; padding: 0 20px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+    @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      background: var(--indigo); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .stat strong { display: block; font-size: 32px; color: var(--amber); line-height: 1.1; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    .section { max-width: 1160px; margin: 0 auto 56px; padding: 0 20px; }
+    .section h2 { font-size: 28px; margin-bottom: 18px; color: var(--ivory); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--indigo); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    }
+    .card h3 { font-size: 18px; color: var(--mint); margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .chip {
+      background: var(--elevated); border: 1px solid var(--border); padding: 6px 12px;
+      border-radius: 8px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--ivory);
+    }
+    footer {
+      border-top: 1px solid var(--border); background: var(--indigo);
+      padding: 28px 20px; text-align: center; color: var(--muted); font-size: 13px;
+    }
+    footer .links { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin-bottom: 12px; }
+    [data-lang="id"] { display: none; }
+    body.lang-id [data-lang="en"] { display: none; }
+    body.lang-id [data-lang="id"] { display: initial; }
+    body.lang-id .block-id { display: block; }
+    .block-en { display: block; }
+    .block-id { display: none; }
+    body.lang-id .block-en { display: none; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-bar"></div>
+      <div>
+        GAME MACHINE
+        <small>SYUBADUBIN STUDIOS</small>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#features"><span data-lang="en">Features</span><span data-lang="id">Fitur</span></a>
+      <a href="support.html"><span data-lang="en">Support</span><span data-lang="id">Bantuan</span></a>
+      <a href="privacy-policy.html"><span data-lang="en">Privacy</span><span data-lang="id">Privasi</span></a>
+      <a href="terms-of-service.html"><span data-lang="en">Terms</span><span data-lang="id">Ketentuan</span></a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN / ID</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <span class="pill">ANDROID · WINDOWS · LINUX · MACOS · v2.2.0</span>
+      <h1>100 ARCADE LEGENDS. ONE MACHINE.</h1>
+      <p class="tagline block-en">
+        Ultimate Arcade Reborn Collection by Ariana Mischa Fadhila (Syubadubin Studios). Enjoy 100 built-in original games + 5 official mods with HD 2D keyframe sprites, True 3D models, 5 GLSL shader packs, multi-touch arcade controls, and GGPO-style Rollback Netplay.
+      </p>
+      <p class="tagline block-id">
+        Koleksi Arcade Reborn Terbaik karya Ariana Mischa Fadhila (Syubadubin Studios). Nikmati 100 game orisinal bawaan + 5 mod resmi dengan animasi sprite 2D HD, model 3D asli, 5 paket shader GLSL, kontrol sentuh multi-touch, dan Rollback Netplay ala GGPO.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.syubadubinstudios.gamemachine" target="_blank" rel="noopener">
+          <span data-lang="en">Get it on Google Play</span>
+          <span data-lang="id">Unduh di Google Play</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/SyubadubinStudios/GameMachine/releases" target="_blank" rel="noopener">
+          <span data-lang="en">Desktop &amp; Direct APK</span>
+          <span data-lang="id">Desktop &amp; APK Langsung</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img src="../graphics/feature-graphic-1024x500.png" alt="Game Machine Feature Artwork — Syubadubin Studios" />
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><strong>105</strong><span><span data-lang="en">Playable Games (100 Built-In + 5 Mods)</span><span data-lang="id">Game Siap Main (100 Bawaan + 5 Mod)</span></span></div>
+    <div class="stat"><strong>24</strong><span><span data-lang="en">Distinct 2D &amp; True 3D Game Engines</span><span data-lang="id">Engine Game 2D &amp; 3D Asli</span></span></div>
+    <div class="stat"><strong>0</strong><span><span data-lang="en">Ads, Loot Boxes, or Pay-to-Win Walls</span><span data-lang="id">Iklan, Loot Box, atau Pay-to-Win</span></span></div>
+    <div class="stat"><strong>120Hz</strong><span><span data-lang="en">Fixed-Timestep Simulation &amp; Rollback</span><span data-lang="id">Simulasi Deterministik &amp; Rollback</span></span></div>
+  </section>
+
+  <section class="section" id="features">
+    <h2><span data-lang="en">Built for Pure Arcade Joy</span><span data-lang="id">Dirancang untuk Keseruan Arcade Murni</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3><span data-lang="en">HD 2D Keyframe Animations</span><span data-lang="id">Animasi Keyframe 2D HD</span></h3>
+        <p class="block-en">Smooth multi-frame breathing idles, athletic run cycles, punch combos, katana slashes, and remade classic sprites across all 2D arcade genres.</p>
+        <p class="block-id">Animasi napas idle halus, siklus lari atletis, kombo tinju, tebasan katana, serta remake sprite klasik HD di seluruh genre 2D.</p>
+      </div>
+      <div class="card">
+        <h3><span data-lang="en">True 3D OpenGL ES 3.0</span><span data-lang="id">3D Asli OpenGL ES 3.0</span></h3>
+        <p class="block-en">30 True 3D games powered by 12 bespoke Blender models, 3-point arcade lighting, and 5 switchable shader packs (Candy HDR, CRT, Synthwave, Matrix, Amber).</p>
+        <p class="block-id">30 game 3D asli ditenagai 12 model Blender kustom, pencahayaan 3-arah, dan 5 paket shader (Candy HDR, CRT, Synthwave, Matrix, Amber).</p>
+      </div>
+      <div class="card">
+        <h3><span data-lang="en">Multi-Touch &amp; Gamepad Ready</span><span data-lang="id">Multi-Touch &amp; Siap Gamepad</span></h3>
+        <p class="block-en">Ergonomic virtual analog arcade stick, 4-button action diamond (ATK, JUMP, DASH, ULT), direct tap-to-aim Light Gun 3D, and Bluetooth controller support.</p>
+        <p class="block-id">Joystick virtual analog ergonomis, 4 tombol aksi (ATK, JUMP, DASH, ULT), bidik sentuh langsung untuk Light Gun 3D, dan dukungan gamepad Bluetooth.</p>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="chip">Package: com.syubadubinstudios.gamemachine</span>
+      <span class="chip">Android 7.0+ (API 24–36)</span>
+      <span class="chip">16 KB Page-Size Compliant</span>
+      <span class="chip">100% Offline Playable</span>
+      <span class="chip">EN + Bahasa Indonesia</span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="links">
+      <a href="privacy-policy.html">Privacy Policy / Kebijakan Privasi</a>
+      <a href="terms-of-service.html">Terms of Service / Ketentuan Layanan</a>
+      <a href="support.html">Support &amp; Data Deletion / Bantuan</a>
+      <a href="mailto:support@syubadubinstudios.com">support@syubadubinstudios.com</a>
+    </div>
+    <p>&copy; 2026 Ariana Mischa Fadhila — Syubadubin Studios. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function toggleLang() { document.body.classList.toggle('lang-id'); }
+  </script>
+</body>
+</html>
